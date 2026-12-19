@@ -24,6 +24,7 @@
       </a>
       <div class="header-actions">
         <span class="privacy-pill" title="Your photos are processed entirely in your browser and never uploaded.">🔒 100% Private</span>
+        <button type="button" class="btn btn-share btn-sm" id="shareBtn" aria-label="Share K-Pop Fan Studio with your fandom">🔗 Share</button>
         <button type="button" class="btn btn-kofi btn-sm" data-kofi-trigger>☕ Support on Ko-fi</button>
       </div>
     </div>
@@ -102,6 +103,16 @@
                 <button type="button" class="btn btn-mini btn-ghost btn-block" id="pcUsePreset" hidden>🖼️ Use Preset Background</button>
                 <p class="hint">Tip: drag the photo on the card to reposition it.</p>
               </div>
+              <div class="shape-select">
+                <p class="field-label">Photo shape</p>
+                <div class="chip-row shape-row" id="pcShapes" role="group" aria-label="Photo shape">
+                  <button type="button" class="choice-chip shape-chip is-active" data-shape="rect" aria-pressed="true"><span aria-hidden="true">▭</span> Rectangle</button>
+                  <button type="button" class="choice-chip shape-chip" data-shape="rounded" aria-pressed="false"><span aria-hidden="true">▢</span> Rounded</button>
+                  <button type="button" class="choice-chip shape-chip" data-shape="circle" aria-pressed="false"><span aria-hidden="true">●</span> Circle</button>
+                  <button type="button" class="choice-chip shape-chip" data-shape="heart" aria-pressed="false"><span aria-hidden="true">♥</span> Heart</button>
+                </div>
+                <p class="hint shape-tip">💡 Tip: Transparent PNGs (like iPhone subject cutouts) work automatically too!</p>
+              </div>
               <div class="bg-select">
                 <p class="field-label">Background mode · preset backgrounds</p>
                 <div class="bg-grid" id="pcBackgrounds" role="group" aria-label="Preset background">
@@ -147,6 +158,12 @@
                 <button type="button" class="sticker-chip" data-sticker="crown" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">👑</span>Crown</button>
                 <button type="button" class="sticker-chip" data-sticker="sparkles" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">✨</span>Sparkles</button>
                 <button type="button" class="sticker-chip" data-sticker="wings" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🪽</span>Wings</button>
+                <button type="button" class="sticker-chip" data-sticker="butterfly" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🦋</span>Butterfly</button>
+                <button type="button" class="sticker-chip" data-sticker="cherry" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🍒</span>Cherry</button>
+                <button type="button" class="sticker-chip" data-sticker="catears" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🐱</span>Cat Ears</button>
+                <button type="button" class="sticker-chip" data-sticker="moon" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🌙</span>Moon</button>
+                <button type="button" class="sticker-chip" data-sticker="music" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🎵</span>Music Note</button>
+                <button type="button" class="sticker-chip" data-sticker="clover" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🍀</span>Clover</button>
               </div>
               <button type="button" class="btn btn-mini btn-ghost" id="pcShuffle">🔀 Shuffle sticker placement</button>
               <p class="hint">Tap to add or remove. Drag a sticker on the card to move it.</p>
@@ -281,7 +298,8 @@
                 <p class="hint led-symbols-label">Quick-insert symbols — tap to add:</p>
                 <div class="chip-row led-symbols" id="ledSymbols" role="group" aria-label="Quick-insert symbols">
                   <button type="button" class="choice-chip led-symbol" data-symbol="❤️" aria-label="Add red heart">❤️</button>
-                  <button type="button" class="choice-chip led-symbol" data-symbol="♥" aria-label="Add heart">♥</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="♥" aria-label="Add black heart">♥</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🖤" aria-label="Add black heart">🖤</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="♡" aria-label="Add outline heart">♡</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="★" aria-label="Add star">★</button>
                   <button type="button" class="choice-chip led-symbol" data-symbol="☆" aria-label="Add outline star">☆</button>
@@ -296,17 +314,17 @@
                   <button type="button" class="choice-chip led-symbol" data-symbol="⚡" aria-label="Add lightning">⚡</button>
                 </div>
                 <p class="hint">Or pick a cheering phrase:</p>
-                <div class="chip-row" id="ledPresets" role="group" aria-label="Preset cheering phrases">
-                  <button type="button" class="choice-chip led-preset" data-text="사랑해">사랑해</button>
-                  <button type="button" class="choice-chip led-preset" data-text="최고야">최고야</button>
-                  <button type="button" class="choice-chip led-preset" data-text="오늘도 내 최애">오늘도 내 최애</button>
-                  <button type="button" class="choice-chip led-preset" data-text="빛나는 너">빛나는 너</button>
-                  <button type="button" class="choice-chip led-preset" data-text="평생 응원해">평생 응원해</button>
-                  <button type="button" class="choice-chip led-preset" data-text="생일 축하해">생일 축하해</button>
-                  <button type="button" class="choice-chip led-preset" data-text="컴백 축하해">컴백 축하해</button>
-                  <button type="button" class="choice-chip led-preset" data-text="고마워">고마워</button>
-                  <button type="button" class="choice-chip led-preset" data-text="영원히 함께해">영원히 함께해</button>
-                  <button type="button" class="choice-chip led-preset" data-text="같이 가자">같이 가자</button>
+                <div class="phrase-grid led-preset-grid" id="ledPresets" role="group" aria-label="Preset cheering phrases">
+                  <button type="button" class="phrase-chip led-preset" data-text="사랑해" aria-pressed="false"><span class="ko">사랑해</span><span class="en">I love you</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="최고야" aria-pressed="false"><span class="ko">최고야</span><span class="en">You're the best</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="오늘도 내 최애" aria-pressed="false"><span class="ko">오늘도 내 최애</span><span class="en">My bias today too</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="빛나는 너" aria-pressed="false"><span class="ko">빛나는 너</span><span class="en">Shining you</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="평생 응원해" aria-pressed="false"><span class="ko">평생 응원해</span><span class="en">Supporting you forever</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="생일 축하해" aria-pressed="false"><span class="ko">생일 축하해</span><span class="en">Happy birthday</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="컴백 축하해" aria-pressed="false"><span class="ko">컴백 축하해</span><span class="en">Happy comeback</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="고마워" aria-pressed="false"><span class="ko">고마워</span><span class="en">Thank you</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="영원히 함께해" aria-pressed="false"><span class="ko">영원히 함께해</span><span class="en">Together forever</span></button>
+                  <button type="button" class="phrase-chip led-preset" data-text="같이 가자" aria-pressed="false"><span class="ko">같이 가자</span><span class="en">Let's go together</span></button>
                 </div>
               </div>
 
@@ -352,7 +370,7 @@
                     <span>Custom</span>
                   </label>
                 </div>
-                <p class="hint">♥ ♡ ★ ☆ ❤️ glow in this color. ⭐ ✨ 👑 🎀 🔥 🫶 💜 🩷 ⚡ keep their full emoji colors.</p>
+                <p class="hint">❤️ ♡ ★ ☆ glow in this color · ♥ &amp; 🖤 show a black heart with a bright neon outline · ⭐ ✨ 👑 🎀 🔥 🫶 💜 🩷 ⚡ keep their full emoji colors.</p>
               </div>
 
               <div class="control-block">
@@ -510,6 +528,7 @@
       </div>
       <p class="footer-note">Free fan tools made with love for every fandom. No sign-up · No uploads · No ads.</p>
       <p class="footer-note footer-small">🔒 100% Private: Your photos stay on your device and are never uploaded. · <button type="button" class="link-btn" data-kofi-trigger>☕ Support on Ko-fi</button></p>
+      <p class="footer-feedback"><a class="link-btn footer-feedback-link" href="mailto:koreansumilim@gmail.com?subject=K-Pop%20Fan%20Studio%20Feedback">💬 Send Feedback / Request a Feature</a><span class="footer-feedback-sep" aria-hidden="true">·</span><button type="button" class="link-btn" id="footerCopyEmail">Copy email</button></p>
       <p class="footer-copy">© <span id="year">2026</span> K-Pop Fan Studio. Not affiliated with any artist or entertainment company.</p>
     </div>
   </footer>

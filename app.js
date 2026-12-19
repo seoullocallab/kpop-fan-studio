@@ -350,8 +350,49 @@
         showToast('Email copied: koreansumilim@gmail.com');
       });
     }
+    const footerCopyBtn = $('#footerCopyEmail');
+    if (footerCopyBtn) {
+      footerCopyBtn.addEventListener('click', () => {
+        copyText('koreansumilim@gmail.com');
+        showToast('Email copied: koreansumilim@gmail.com');
+      });
+    }
     const yearEl = $('#year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  /* =====================================================
+     SHARE (header 🔗 Share button)
+     ===================================================== */
+  function initShare() {
+    const btn = $('#shareBtn');
+    if (!btn) return;
+    const shareUrl = 'https://seoullocallab.github.io/kpop-fan-studio/';
+    const shareTitle = 'K-Pop Fan Studio — Free Photocard Deco, LED & Hangul Lockscreen';
+    const shareText = 'Free online K-Pop photocard deco, concert LED sign & Hangul lockscreen maker (no app, 100% private!)';
+    function copyShareLink() {
+      copyText(shareUrl);
+      showToast('Studio link copied! Share with your fandom 💜');
+    }
+    btn.addEventListener('click', () => {
+      if (navigator.share) {
+        let p;
+        try {
+          p = navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        } catch (err) {
+          copyShareLink();
+          return;
+        }
+        if (p && typeof p.then === 'function') {
+          p.then(() => { showToast('Thanks for sharing K-Pop Fan Studio 💜'); })
+            .catch(() => { copyShareLink(); });
+        } else {
+          showToast('Thanks for sharing K-Pop Fan Studio 💜');
+        }
+        return;
+      }
+      copyShareLink();
+    });
   }
 
   /* =====================================================
@@ -367,15 +408,21 @@
     polaroid: { label: 'Polaroid', rect: { x: 54, y: 54, w: PC_W - 108, h: 1030 }, radius: 8 }
   };
   const PC_PHRASES = ['오늘도 내 최애', '빛나는 너', '사랑해', '생일 축하해', '평생 응원해'];
-  const PC_STICKER_ORDER = ['heart', 'star', 'ribbon', 'crown', 'sparkles', 'wings'];
-  const PC_STICKER_SIZE = { heart: 92, star: 96, ribbon: 124, crown: 112, sparkles: 124, wings: 148 };
+  const PC_STICKER_ORDER = ['heart', 'star', 'ribbon', 'crown', 'sparkles', 'wings', 'butterfly', 'cherry', 'catears', 'moon', 'music', 'clover'];
+  const PC_STICKER_SIZE = { heart: 92, star: 96, ribbon: 124, crown: 112, sparkles: 124, wings: 148, butterfly: 132, cherry: 118, catears: 128, moon: 112, music: 112, clover: 108 };
   const PC_STICKER_DEFAULT = {
     heart: { x: 0.145, y: 0.175, rot: -0.14 },
     star: { x: 0.855, y: 0.155, rot: 0.12 },
     ribbon: { x: 0.165, y: 0.70, rot: -0.1 },
     crown: { x: 0.5, y: 0.168, rot: 0 },
     sparkles: { x: 0.83, y: 0.745, rot: 0 },
-    wings: { x: 0.5, y: 0.655, rot: 0 }
+    wings: { x: 0.5, y: 0.655, rot: 0 },
+    butterfly: { x: 0.15, y: 0.44, rot: -0.08 },
+    cherry: { x: 0.85, y: 0.44, rot: 0.09 },
+    catears: { x: 0.5, y: 0.30, rot: 0 },
+    moon: { x: 0.85, y: 0.58, rot: 0.1 },
+    music: { x: 0.15, y: 0.58, rot: -0.08 },
+    clover: { x: 0.5, y: 0.44, rot: 0 }
   };
 
   function initPhotocard() {
@@ -393,29 +440,72 @@
       img: null, imgUrl: '', imgName: '',
       zoom: 1, panX: 0, panY: 0,
       frame: 'holographic',
+      photoShape: 'rect',
       bgPreset: 'aurora', photoActive: false,
-      stickers: { heart: false, star: false, ribbon: false, crown: false, sparkles: false, wings: false },
+      stickers: {},
       pos: {},
       phrase: null,
       primary: FANDOM_THEMES[0].primary,
       accent: FANDOM_THEMES[0].accent,
       fontId: 'jua'
     };
-    PC_STICKER_ORDER.forEach((t) => { state.pos[t] = Object.assign({}, PC_STICKER_DEFAULT[t]); });
+    PC_STICKER_ORDER.forEach((t) => {
+      state.stickers[t] = false;
+      state.pos[t] = Object.assign({}, PC_STICKER_DEFAULT[t]);
+    });
 
     // a sparkle-friendly accent (near-black accents are swapped for the primary shade)
     function accentSpark() {
       return hexLuminance(state.accent) < 0.34 ? state.primary : state.accent;
     }
 
+    // photo shape box (Rectangle = full frame; Rounded / Circle / Heart live inside the frame)
+    function shapeBox(r) {
+      const shape = state.photoShape || 'rect';
+      if (shape === 'rect') return { x: r.x, y: r.y, w: r.w, h: r.h };
+      const pad = Math.round(r.w * 0.035);
+      if (shape === 'rounded') {
+        return { x: r.x + pad, y: r.y + pad, w: r.w - pad * 2, h: r.h - pad * 2, radius: Math.round(r.w * 0.065) };
+      }
+      const side = Math.min(r.w, r.h) - pad * 2;
+      if (shape === 'circle') {
+        return { x: r.x + (r.w - side) / 2, y: r.y + (r.h - side) / 2, w: side, h: side, radius: side / 2 };
+      }
+      // heart — bounding box sized to the heartPath shape (width ≈ 2.2s, height ≈ 1.75s)
+      const hs = side / 2.24;
+      const hw = hs * 2.24;
+      const hh = hs * 1.7;
+      const cx = r.x + r.w / 2;
+      const cy = r.y + (r.h - hh) / 2 + hs * 0.2;
+      return { x: cx - hw / 2, y: cy - hs * 0.72, w: hw, h: hh, cx: cx, cy: cy, hs: hs };
+    }
+
+    function photoShapePath(b) {
+      const shape = state.photoShape || 'rect';
+      if (shape === 'rounded') {
+        roundRectPath(ctx, b.x, b.y, b.w, b.h, b.radius);
+      } else if (shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, 0, Math.PI * 2);
+        ctx.closePath();
+      } else if (shape === 'heart') {
+        heartPath(ctx, b.cx, b.cy, b.hs);
+      } else {
+        ctx.beginPath();
+        ctx.rect(b.x, b.y, b.w, b.h);
+        ctx.closePath();
+      }
+    }
+
     function clampPan() {
       if (!state.img) { state.panX = 0; state.panY = 0; return; }
       const r = PC_FRAMES[state.frame].rect;
-      const baseScale = Math.max(r.w / state.img.naturalWidth, r.h / state.img.naturalHeight);
+      const b = shapeBox(r);
+      const baseScale = Math.max(b.w / state.img.naturalWidth, b.h / state.img.naturalHeight);
       const dw = state.img.naturalWidth * baseScale * state.zoom;
       const dh = state.img.naturalHeight * baseScale * state.zoom;
-      const mx = Math.max(0, (dw - r.w) / 2);
-      const my = Math.max(0, (dh - r.h) / 2);
+      const mx = Math.max(0, (dw - b.w) / 2);
+      const my = Math.max(0, (dh - b.h) / 2);
       state.panX = Math.max(-mx, Math.min(mx, state.panX));
       state.panY = Math.max(-my, Math.min(my, state.panY));
     }
@@ -731,16 +821,52 @@
       const r = f.rect;
       if (state.img && state.photoActive) {
         const img = state.img;
-        const baseScale = Math.max(r.w / img.naturalWidth, r.h / img.naturalHeight);
+        const shape = state.photoShape || 'rect';
+        const b = shapeBox(r);
+        const baseScale = Math.max(b.w / img.naturalWidth, b.h / img.naturalHeight);
         const scale = baseScale * state.zoom;
         const dw = img.naturalWidth * scale;
         const dh = img.naturalHeight * scale;
         clampPan();
-        const dx = r.x + (r.w - dw) / 2 + state.panX;
-        const dy = r.y + (r.h - dh) / 2 + state.panY;
-        ctx.fillStyle = '#17102c';
-        ctx.fillRect(r.x, r.y, r.w, r.h);
+        const dx = b.x + (b.w - dw) / 2 + state.panX;
+        const dy = b.y + (b.h - dh) / 2 + state.panY;
+        if (shape === 'rect') {
+          ctx.fillStyle = '#17102c';
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.drawImage(img, dx, dy, dw, dh);
+          return;
+        }
+        // Shaped cutout: the selected preset background stays visible around the photo.
+        drawPresetBackground(r);
+        // soft shadow under the cutout edge
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 8, 34, 0.45)';
+        ctx.shadowBlur = 26;
+        ctx.shadowOffsetY = 10;
+        photoShapePath(b);
+        ctx.strokeStyle = 'rgba(20, 10, 40, 0.6)';
+        ctx.lineWidth = 10;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+        // clip to the shape and paint the photo (transparent PNG pixels stay transparent)
+        ctx.save();
+        photoShapePath(b);
+        ctx.clip();
         ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
+        // crisp white rim + fandom accent ring
+        ctx.save();
+        photoShapePath(b);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.lineWidth = 8;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        photoShapePath(b);
+        ctx.strokeStyle = hexToRgba(accentSpark(), 0.95);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
       } else {
         drawPresetBackground(r);
       }
@@ -995,6 +1121,276 @@
         ctx.fillStyle = '#ffffff'; ctx.fill();
         ctx.strokeStyle = hexToRgba(readableAccent(state.primary, state.accent), 0.8); ctx.lineWidth = size * 0.028; ctx.stroke();
         ctx.restore();
+      } else if (type === 'butterfly') {
+        const s = size / 2;
+        // upper + lower wings (mirrored)
+        for (const dir of [-1, 1]) {
+          ctx.save();
+          ctx.scale(dir, 1);
+          ctx.save();
+          ctx.shadowColor = 'rgba(30,10,40,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+          ctx.beginPath();
+          ctx.moveTo(s * 0.06, -s * 0.04);
+          ctx.bezierCurveTo(s * 0.14, -s * 0.62, s * 0.62, -s * 0.9, s * 0.92, -s * 0.5);
+          ctx.bezierCurveTo(s * 1.02, -s * 0.22, s * 0.72, -s * 0.02, s * 0.18, s * 0.06);
+          ctx.closePath();
+          const ug = ctx.createLinearGradient(0, -s * 0.85, s * 0.95, 0);
+          ug.addColorStop(0, '#c4b5fd'); ug.addColorStop(0.55, '#f0abfc'); ug.addColorStop(1, '#fb7185');
+          ctx.fillStyle = ug; ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.055; ctx.lineJoin = 'round'; ctx.stroke();
+          ctx.save();
+          ctx.shadowColor = 'rgba(30,10,40,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+          ctx.beginPath();
+          ctx.moveTo(s * 0.09, s * 0.07);
+          ctx.bezierCurveTo(s * 0.55, s * 0.01, s * 0.86, s * 0.26, s * 0.72, s * 0.56);
+          ctx.bezierCurveTo(s * 0.6, s * 0.86, s * 0.2, s * 0.72, s * 0.08, s * 0.36);
+          ctx.closePath();
+          const lg = ctx.createLinearGradient(0, 0, s * 0.8, s * 0.85);
+          lg.addColorStop(0, '#93c5fd'); lg.addColorStop(0.55, '#c4b5fd'); lg.addColorStop(1, '#f472b6');
+          ctx.fillStyle = lg; ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.055; ctx.lineJoin = 'round'; ctx.stroke();
+          // wing spots
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.beginPath(); ctx.ellipse(s * 0.5, -s * 0.38, s * 0.1, s * 0.15, 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(s * 0.46, s * 0.36, s * 0.075, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(s * 0.64, -s * 0.24, s * 0.05, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        // body
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(0, s * 0.06, s * 0.085, s * 0.42, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#4c1d95'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.04; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -s * 0.4, s * 0.11, 0, Math.PI * 2);
+        ctx.fillStyle = '#4c1d95'; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.04; ctx.stroke();
+        // antennae
+        ctx.strokeStyle = '#4c1d95'; ctx.lineWidth = s * 0.035; ctx.lineCap = 'round';
+        for (const dir of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(dir * s * 0.04, -s * 0.48);
+          ctx.quadraticCurveTo(dir * s * 0.14, -s * 0.72, dir * s * 0.3, -s * 0.76);
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(dir * s * 0.32, -s * 0.77, s * 0.055, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24'; ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.028; ctx.stroke();
+          ctx.strokeStyle = '#4c1d95'; ctx.lineWidth = s * 0.035;
+        }
+        ctx.restore();
+      } else if (type === 'cherry') {
+        const s = size / 2;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        // stems
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.15;
+        ctx.beginPath(); ctx.moveTo(-s * 0.38, s * 0.16); ctx.quadraticCurveTo(-s * 0.28, -s * 0.5, 0, -s * 0.72); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 0.38, s * 0.26); ctx.quadraticCurveTo(s * 0.32, -s * 0.42, 0, -s * 0.72); ctx.stroke();
+        ctx.strokeStyle = '#4d7c0f'; ctx.lineWidth = s * 0.085;
+        ctx.beginPath(); ctx.moveTo(-s * 0.38, s * 0.16); ctx.quadraticCurveTo(-s * 0.28, -s * 0.5, 0, -s * 0.72); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 0.38, s * 0.26); ctx.quadraticCurveTo(s * 0.32, -s * 0.42, 0, -s * 0.72); ctx.stroke();
+        // leaf
+        ctx.save(); ctx.translate(s * 0.12, -s * 0.68); ctx.rotate(-0.55);
+        ctx.beginPath(); ctx.ellipse(s * 0.3, 0, s * 0.36, s * 0.17, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#86efac'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.05; ctx.stroke();
+        ctx.strokeStyle = '#16a34a'; ctx.lineWidth = s * 0.03;
+        ctx.beginPath(); ctx.moveTo(s * 0.02, 0); ctx.lineTo(s * 0.56, 0); ctx.stroke();
+        ctx.restore();
+        // cherries
+        const cherryAt = (cx, cy, rad) => {
+          ctx.save();
+          ctx.shadowColor = 'rgba(30,10,40,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          const cg = ctx.createRadialGradient(cx - rad * 0.35, cy - rad * 0.4, rad * 0.08, cx, cy, rad * 1.1);
+          cg.addColorStop(0, '#ff9fb0'); cg.addColorStop(0.45, '#f43f5e'); cg.addColorStop(1, '#be123c');
+          ctx.fillStyle = cg; ctx.fill();
+          ctx.restore();
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.06; ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(cx - rad * 0.36, cy - rad * 0.4, rad * 0.22, rad * 0.32, 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.fill();
+        };
+        cherryAt(-s * 0.36, s * 0.34, s * 0.36);
+        cherryAt(s * 0.36, s * 0.46, s * 0.34);
+        ctx.restore();
+      } else if (type === 'catears') {
+        const s = size / 2;
+        ctx.save();
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        // ears
+        for (const dir of [-1, 1]) {
+          ctx.save(); ctx.scale(dir, 1);
+          ctx.save();
+          ctx.shadowColor = 'rgba(30,10,40,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+          ctx.beginPath();
+          ctx.moveTo(s * 0.16, -s * 0.24);
+          ctx.quadraticCurveTo(s * 0.34, -s * 0.8, s * 0.62, -s * 0.78);
+          ctx.quadraticCurveTo(s * 0.74, -s * 0.42, s * 0.64, -s * 0.14);
+          ctx.closePath();
+          const eg = ctx.createLinearGradient(0, -s * 0.8, 0, -s * 0.1);
+          eg.addColorStop(0, '#fdf2f8'); eg.addColorStop(0.55, '#f0abfc'); eg.addColorStop(1, '#c084fc');
+          ctx.fillStyle = eg; ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.065; ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(s * 0.3, -s * 0.3);
+          ctx.quadraticCurveTo(s * 0.42, -s * 0.6, s * 0.54, -s * 0.62);
+          ctx.quadraticCurveTo(s * 0.6, -s * 0.4, s * 0.53, -s * 0.2);
+          ctx.closePath();
+          ctx.fillStyle = '#fda4af'; ctx.fill();
+          ctx.restore();
+        }
+        // cat head
+        ctx.save();
+        ctx.shadowColor = 'rgba(30,10,40,0.32)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+        ctx.beginPath(); ctx.ellipse(0, s * 0.2, s * 0.68, s * 0.56, 0, 0, Math.PI * 2);
+        const hg = ctx.createLinearGradient(0, -s * 0.34, 0, s * 0.78);
+        hg.addColorStop(0, '#fff7fb'); hg.addColorStop(0.6, '#fde7f3'); hg.addColorStop(1, '#f5d0fe');
+        ctx.fillStyle = hg; ctx.fill();
+        ctx.restore();
+        ctx.beginPath(); ctx.ellipse(0, s * 0.2, s * 0.68, s * 0.56, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.065; ctx.stroke();
+        // blush
+        for (const dir of [-1, 1]) {
+          ctx.beginPath(); ctx.ellipse(dir * s * 0.42, s * 0.32, s * 0.12, s * 0.075, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.45)'; ctx.fill();
+        }
+        // eyes
+        for (const dir of [-1, 1]) {
+          ctx.beginPath(); ctx.ellipse(dir * s * 0.26, s * 0.16, s * 0.075, s * 0.1, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#3b1d6e'; ctx.fill();
+          ctx.beginPath(); ctx.arc(dir * s * 0.26 - s * 0.02, s * 0.13, s * 0.028, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff'; ctx.fill();
+        }
+        // nose + mouth
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.055, s * 0.31); ctx.lineTo(s * 0.055, s * 0.31); ctx.lineTo(0, s * 0.38); ctx.closePath();
+        ctx.fillStyle = '#fb7185'; ctx.fill();
+        ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = s * 0.035;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.38); ctx.quadraticCurveTo(-s * 0.07, s * 0.47, -s * 0.13, s * 0.4);
+        ctx.moveTo(0, s * 0.38); ctx.quadraticCurveTo(s * 0.07, s * 0.47, s * 0.13, s * 0.4);
+        ctx.stroke();
+        // whiskers
+        ctx.strokeStyle = '#b794f4'; ctx.lineWidth = s * 0.032;
+        for (const dir of [-1, 1]) {
+          ctx.beginPath(); ctx.moveTo(dir * s * 0.5, s * 0.28); ctx.lineTo(dir * s * 0.8, s * 0.2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(dir * s * 0.5, s * 0.34); ctx.lineTo(dir * s * 0.8, s * 0.4); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (type === 'moon') {
+        const s = size / 2;
+        const R = s * 0.74, r = s * 0.62, c = s * 0.3;
+        const ix = (c * c + R * R - r * r) / (2 * c);
+        const iy = Math.sqrt(Math.max(0, R * R - ix * ix));
+        const a1 = Math.atan2(iy, ix);
+        const a2 = Math.atan2(iy, ix - c);
+        ctx.save();
+        ctx.shadowColor = 'rgba(30,10,40,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+        ctx.beginPath();
+        ctx.arc(0, 0, R, -a1, -(2 * Math.PI - a1), true);
+        ctx.arc(c, 0, r, a2, -a2, true);
+        ctx.closePath();
+        const mg = ctx.createLinearGradient(-s * 0.6, -s * 0.7, s * 0.4, s * 0.7);
+        mg.addColorStop(0, '#fef9c3'); mg.addColorStop(0.5, '#fde047'); mg.addColorStop(1, '#f59e0b');
+        ctx.fillStyle = mg; ctx.fill();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(0, 0, R, -a1, -(2 * Math.PI - a1), true);
+        ctx.arc(c, 0, r, a2, -a2, true);
+        ctx.closePath();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.065; ctx.lineJoin = 'round'; ctx.stroke();
+        // sleeping face on the moon
+        ctx.strokeStyle = '#a16207'; ctx.lineWidth = s * 0.045; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(-s * 0.42, -s * 0.08, s * 0.09, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-s * 0.08, -s * 0.08, s * 0.09, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-s * 0.25, s * 0.1, s * 0.06, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+        // twinkles
+        drawSparkle(ctx, s * 0.42, -s * 0.5, s * 0.18, '#ffffff', 0.98);
+        drawSparkle(ctx, s * 0.62, -s * 0.12, s * 0.11, '#fef08a', 0.98);
+        drawSparkle(ctx, s * 0.28, s * 0.56, s * 0.1, '#ffffff', 0.9);
+        ctx.restore();
+      } else if (type === 'music') {
+        const s = size / 2;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const stemGrad = ctx.createLinearGradient(0, -s * 0.6, 0, s * 0.5);
+        stemGrad.addColorStop(0, '#f0abfc'); stemGrad.addColorStop(1, '#8b5cf6');
+        // stems (white rim + colored core)
+        const stems = [[-s * 0.22, s * 0.4, -s * 0.44], [s * 0.56, s * 0.28, -s * 0.58]];
+        stems.forEach(([x, y1, y2]) => {
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.2;
+          ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+        });
+        stems.forEach(([x, y1, y2]) => {
+          ctx.strokeStyle = stemGrad; ctx.lineWidth = s * 0.1;
+          ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+        });
+        // beam
+        ctx.save();
+        ctx.shadowColor = 'rgba(30,10,40,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.32, -s * 0.56);
+        ctx.lineTo(s * 0.66, -s * 0.7);
+        ctx.lineTo(s * 0.66, -s * 0.44);
+        ctx.lineTo(-s * 0.32, -s * 0.3);
+        ctx.closePath();
+        const bg = ctx.createLinearGradient(-s * 0.3, 0, s * 0.66, 0);
+        bg.addColorStop(0, '#c084fc'); bg.addColorStop(0.5, '#e879f9'); bg.addColorStop(1, '#fb7185');
+        ctx.fillStyle = bg; ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.06; ctx.stroke();
+        // note heads
+        const heads = [[-s * 0.42, s * 0.44], [s * 0.36, s * 0.32]];
+        heads.forEach(([cx, cy]) => {
+          ctx.save();
+          ctx.shadowColor = 'rgba(30,10,40,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+          ctx.beginPath(); ctx.ellipse(cx, cy, s * 0.26, s * 0.19, -0.35, 0, Math.PI * 2);
+          const hg = ctx.createLinearGradient(cx - s * 0.2, cy - s * 0.2, cx + s * 0.2, cy + s * 0.2);
+          hg.addColorStop(0, '#fbcfe8'); hg.addColorStop(0.5, '#e879f9'); hg.addColorStop(1, '#7c3aed');
+          ctx.fillStyle = hg; ctx.fill();
+          ctx.restore();
+          ctx.beginPath(); ctx.ellipse(cx, cy, s * 0.26, s * 0.19, -0.35, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.06; ctx.stroke();
+        });
+        ctx.restore();
+      } else if (type === 'clover') {
+        const s = size / 2;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        // stem
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.14;
+        ctx.beginPath(); ctx.moveTo(0, s * 0.08); ctx.quadraticCurveTo(-s * 0.08, s * 0.5, s * 0.16, s * 0.82); ctx.stroke();
+        ctx.strokeStyle = '#16a34a'; ctx.lineWidth = s * 0.075;
+        ctx.beginPath(); ctx.moveTo(0, s * 0.08); ctx.quadraticCurveTo(-s * 0.08, s * 0.5, s * 0.16, s * 0.82); ctx.stroke();
+        // four heart leaves
+        const ls = s * 0.34;
+        for (let i = 0; i < 4; i++) {
+          ctx.save();
+          ctx.rotate(Math.PI / 4 + (Math.PI / 2) * i);
+          ctx.translate(0, -ls * 0.95);
+          ctx.save();
+          ctx.shadowColor = 'rgba(30,10,40,0.32)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+          heartPath(ctx, 0, 0, ls);
+          const cg = ctx.createLinearGradient(0, -ls, 0, ls);
+          cg.addColorStop(0, i % 2 ? '#86efac' : '#4ade80'); cg.addColorStop(1, i % 2 ? '#22c55e' : '#16a34a');
+          ctx.fillStyle = cg; ctx.fill();
+          ctx.restore();
+          heartPath(ctx, 0, 0, ls);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = ls * 0.16; ctx.stroke();
+          // leaf vein
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = ls * 0.08;
+          ctx.beginPath(); ctx.moveTo(0, -ls * 0.42); ctx.lineTo(0, -ls * 0.02); ctx.stroke();
+          ctx.restore();
+        }
+        // center dot
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.075, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.035; ctx.stroke();
+        drawSparkle(ctx, -s * 0.6, -s * 0.56, s * 0.13, '#ffffff', 0.95);
+        drawSparkle(ctx, s * 0.64, -s * 0.5, s * 0.1, '#fef08a', 0.95);
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -1219,6 +1615,24 @@
       });
     });
 
+    // photo shape selection (Rectangle / Rounded / Circle / Heart)
+    const shapeBtns = $$('#pcShapes .shape-chip');
+    function syncShapeUI() {
+      shapeBtns.forEach((b) => {
+        const on = b.dataset.shape === state.photoShape;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    shapeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.photoShape = btn.dataset.shape;
+        syncShapeUI();
+        clampPan();
+        render();
+      });
+    });
+
     // sticker toggles
     const stickerBtns = $$('#pcStickers .sticker-chip');
     stickerBtns.forEach((btn) => {
@@ -1237,7 +1651,8 @@
       const slots = [
         { x: 0.15, y: 0.17 }, { x: 0.85, y: 0.155 }, { x: 0.17, y: 0.70 },
         { x: 0.83, y: 0.745 }, { x: 0.5, y: 0.128 }, { x: 0.5, y: 0.70 },
-        { x: 0.15, y: 0.42 }, { x: 0.85, y: 0.42 }
+        { x: 0.15, y: 0.42 }, { x: 0.85, y: 0.42 }, { x: 0.5, y: 0.31 },
+        { x: 0.15, y: 0.56 }, { x: 0.85, y: 0.58 }, { x: 0.5, y: 0.50 }
       ];
       const shuffled = slots.slice().sort(() => Math.random() - 0.5);
       active.forEach((t, i) => {
@@ -1361,6 +1776,7 @@
     $('#pcReset').addEventListener('click', () => {
       state.frame = 'holographic';
       state.phrase = null;
+      state.photoShape = 'rect';
       PC_STICKER_ORDER.forEach((t) => {
         state.stickers[t] = false;
         state.pos[t] = Object.assign({}, PC_STICKER_DEFAULT[t]);
@@ -1380,6 +1796,7 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      syncShapeUI();
       syncBgUI();
       render();
       showToast('Photocard reset to defaults ↺');
@@ -1690,7 +2107,9 @@
      ===================================================== */
 
   /* ---------- LED symbol helpers (hearts / stars keep their own vivid color) ---------- */
-  const LED_MONO_SYMBOLS = new Set(Array.from('♥♡★☆✦✧❤♪♫♩♬❀✿'));
+  const LED_MONO_SYMBOLS = new Set(Array.from('♡★☆✦✧❤♪♫♩♬❀✿'));
+  // Black hearts (♥ and 🖤) render as a black core with a crisp bright neon outline in the Symbol / Heart color.
+  const LED_BLACK_HEARTS = new Set(['♥', '🖤']);
   const LED_EMOJI_RE = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator})+$/u;
 
   function ledGraphemes(str) {
@@ -1706,6 +2125,7 @@
   function ledSymbolKind(g) {
     const base = g.replace(/[\uFE0E\uFE0F]/g, '');
     if (!base) return 'text';
+    if (LED_BLACK_HEARTS.has(base)) return 'blackheart';
     if (LED_MONO_SYMBOLS.has(base)) return 'mono';
     if (LED_EMOJI_RE.test(base)) return 'emoji';
     return 'text';
@@ -1727,6 +2147,11 @@
         // Force text presentation (VS15) so the glyph takes the symbol color instead of a fixed emoji color.
         span.className = 'led-sym';
         span.textContent = g.replace(/[\uFE0E\uFE0F]/g, '') + '\uFE0E';
+      } else if (kind === 'blackheart') {
+        // ♥ and 🖤 → single ♥ glyph, styled with a black core + bright neon outline.
+        span.className = 'led-sym led-sym-black';
+        span.textContent = '♥\uFE0E';
+        span.setAttribute('aria-label', 'black heart');
       } else {
         span.className = 'led-emoji' + (/[⭐🌟]/u.test(g) ? ' led-emoji-star' : '');
         span.textContent = g;
@@ -1792,18 +2217,32 @@
       const fs = fontStyle(state.fontId);
       const emojiFont = '400 100px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
       const textFont = fs.weight + ' 100px ' + fs.stack;
+      const spacing = '3px'; // 0.03em letter-spacing at 100px (matches .led-text)
       let width = 0;
       ledGraphemes(String(text || ' ')).forEach((g) => {
         const kind = ledSymbolKind(g);
         if (kind === 'emoji') {
           mctx.font = emojiFont;
+          if ('letterSpacing' in mctx) mctx.letterSpacing = spacing;
           width += mctx.measureText(g).width;
         } else {
           mctx.font = textFont;
-          width += mctx.measureText(kind === 'mono' ? g.replace(/[\uFE0E\uFE0F]/g, '') : g).width;
+          if ('letterSpacing' in mctx) mctx.letterSpacing = spacing;
+          const glyph = kind === 'mono' || kind === 'blackheart' ? g.replace(/[\uFE0E\uFE0F]/g, '') : g;
+          width += mctx.measureText(kind === 'blackheart' ? '♥' : glyph).width;
         }
       });
       return Math.max(1, width);
+    }
+
+    let pendingRelayoutKey = '';
+    function scheduleFontRelayout() {
+      // Symbol glyphs (♥ ♡ ★ …) may load a font subset after first render, so re-measure once fonts are ready.
+      if (!document.fonts || !document.fonts.ready) return;
+      const key = state.text + '|' + state.fontId;
+      if (pendingRelayoutKey === key) return;
+      pendingRelayoutKey = key;
+      document.fonts.ready.then(() => { pendingRelayoutKey = ''; layout(); }).catch(() => { pendingRelayoutKey = ''; });
     }
 
     function layout() {
@@ -1846,6 +2285,7 @@
         renderLedText(text, state.text || ' ');
       });
       layout();
+      scheduleFontRelayout();
     }
     fontRerenders.push(() => { apply(); });
 
@@ -1863,6 +2303,7 @@
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     }
+    syncPresetActive();
     presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.text = btn.dataset.text;
@@ -2695,6 +3136,7 @@
   function init() {
     initTabs();
     initKofi();
+    initShare();
     initPhotocard();
     initFanLetter();
     initLed();
