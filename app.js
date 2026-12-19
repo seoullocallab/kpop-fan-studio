@@ -561,10 +561,18 @@
       }
     }
 
+    // The area the photo/shape is laid out on: the inner frame rect normally,
+    // or the full card when a shaped cutout floats directly on a full-bleed background.
+    function layoutRect() {
+      if (state.img && state.photoActive && state.photoShape !== 'rect') {
+        return { x: 0, y: 0, w: PC_W, h: PC_H };
+      }
+      return PC_FRAMES[state.frame].rect;
+    }
+
     function clampPan() {
       if (!state.img) { state.panX = 0; state.panY = 0; return; }
-      const r = PC_FRAMES[state.frame].rect;
-      const b = shapeBox(r);
+      const b = shapeBox(layoutRect());
       const baseScale = Math.max(b.w / state.img.naturalWidth, b.h / state.img.naturalHeight);
       const dw = state.img.naturalWidth * baseScale * state.zoom;
       const dh = state.img.naturalHeight * baseScale * state.zoom;
@@ -886,7 +894,7 @@
       if (state.img && state.photoActive) {
         const img = state.img;
         const shape = state.photoShape || 'rect';
-        const b = shapeBox(r);
+        const b = shapeBox(shape === 'rect' ? r : layoutRect());
         const baseScale = Math.max(b.w / img.naturalWidth, b.h / img.naturalHeight);
         const scale = baseScale * state.zoom;
         const dw = img.naturalWidth * scale;
@@ -904,8 +912,7 @@
           ctx.restore();
           return;
         }
-        // Shaped cutout: the selected preset background stays visible around the photo.
-        drawPresetBackground(r);
+        // Shaped cutout: the full-bleed preset background is already painted by render().
         // soft drop shadow only — no rim or outline stroke around the cutout
         ctx.save();
         ctx.shadowColor = 'rgba(10, 6, 28, 0.42)';
@@ -932,17 +939,8 @@
     function drawFrameDecor(f) {
       const r = f.rect;
       if (state.frame === 'holographic') {
+        // Corner sparkles only — no diagonal stripe overlay on top of the photo.
         ctx.save(); roundRectPath(ctx, r.x, r.y, r.w, r.h, f.radius); ctx.clip();
-        ctx.save(); ctx.translate(PC_W / 2, PC_H / 2); ctx.rotate(-Math.PI / 6);
-        const cols = [hexToRgba(state.primary, 0.14), hexToRgba(state.accent, 0.2), 'rgba(160,255,220,0.1)', hexToRgba(state.accent, 0.13), 'rgba(255,245,170,0.1)'];
-        let idx = 0;
-        for (let x = -900; x < 900; x += 150) {
-          ctx.fillStyle = cols[idx++ % cols.length]; ctx.fillRect(x, -1200, 150, 2400);
-        }
-        ctx.fillStyle = 'rgba(255,255,255,0.16)';
-        ctx.fillRect(-240, -1200, 46, 2400);
-        ctx.fillRect(310, -1200, 22, 2400);
-        ctx.restore();
         [[r.x + 52, r.y + 72, 16], [r.x + r.w - 66, r.y + 150, 11], [r.x + 72, r.y + r.h - 140, 12], [r.x + r.w - 70, r.y + r.h - 70, 18]].forEach(([x, y, s]) => drawSparkle(ctx, x, y, s, '#ffffff', 0.92));
         ctx.restore();
         ctx.strokeStyle = 'rgba(255,255,255,0.96)'; ctx.lineWidth = 7;
@@ -957,10 +955,7 @@
         const g = ctx.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h);
         g.addColorStop(0, hexToRgba(state.primary, 0.26)); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, hexToRgba(state.accent, 0.26));
         ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
-        ctx.save(); ctx.translate(PC_W / 2, PC_H / 2); ctx.rotate(-Math.PI / 5);
-        ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(-500, -1100, 120, 2200);
-        ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fillRect(-330, -1100, 30, 2200);
-        ctx.restore();
+        // No diagonal stripe overlay on top of the photo.
         ctx.restore();
         ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 7;
         roundRectPath(ctx, r.x, r.y, r.w, r.h, f.radius); ctx.stroke();
@@ -1523,13 +1518,21 @@
     function render() {
       const f = PC_FRAMES[state.frame];
       ctx.clearRect(0, 0, PC_W, PC_H);
-      drawFrameBase(f);
-      ctx.save();
-      roundRectPath(ctx, f.rect.x, f.rect.y, f.rect.w, f.rect.h, f.radius);
-      ctx.clip();
-      drawPhoto(f);
-      ctx.restore();
-      drawFrameDecor(f);
+      const cutout = !!(state.img && state.photoActive && state.photoShape !== 'rect');
+      if (cutout) {
+        // Full-bleed preset background with the shaped photo directly on top —
+        // no inner frame rect and no square frame border (no double frame).
+        drawPresetBackground({ x: 0, y: 0, w: PC_W, h: PC_H });
+        drawPhoto(f);
+      } else {
+        drawFrameBase(f);
+        ctx.save();
+        roundRectPath(ctx, f.rect.x, f.rect.y, f.rect.w, f.rect.h, f.radius);
+        ctx.clip();
+        drawPhoto(f);
+        ctx.restore();
+        drawFrameDecor(f);
+      }
       PC_STICKER_ORDER.forEach((type) => {
         if (!state.stickers[type]) return;
         const p = state.pos[type];
@@ -1838,7 +1841,7 @@
         sp.x = Math.max(0.06, Math.min(0.94, (p.x - drag.dx) / PC_W));
         sp.y = Math.max(0.06, Math.min(0.94, (p.y - drag.dy) / PC_H));
       } else if (drag.kind === 'shape') {
-        const r = PC_FRAMES[state.frame].rect;
+        const r = layoutRect();
         state.shapeX = Math.max(0, Math.min(1, drag.cx + (p.x - drag.sx) / r.w));
         state.shapeY = Math.max(0, Math.min(1, drag.cy + (p.y - drag.sy) / r.h));
         clampPan();
