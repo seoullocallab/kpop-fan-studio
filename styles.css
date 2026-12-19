@@ -187,10 +187,10 @@ a { color: #ffc2e0; }
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border); border-radius: 999px;
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  max-width: 720px; margin: 0 auto;
+  max-width: 760px; margin: 0 auto;
 }
 .tab {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   border: none; border-radius: 999px; background: transparent;
   color: var(--muted); font-weight: 700; font-size: 0.9rem; padding: 10px 14px;
   transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
@@ -201,11 +201,21 @@ a { color: #ffc2e0; }
   color: #170a2a; background: var(--grad);
   box-shadow: 0 10px 24px -10px rgba(255, 95, 162, 0.8);
 }
-.tab-ico { font-size: 1rem; }
+.tab-ico { font-size: 1rem; line-height: 1; }
+.tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .tool-wrap { padding-top: 26px; padding-bottom: 30px; }
 .tab-panel { animation: fadeUp 0.3s ease both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* 4 tabs: 2×2 grid whenever a single row would be too tight (tablets + phones) */
+@media (max-width: 820px) {
+  .tabbar {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px; border-radius: 24px;
+  }
+  .tab { border-radius: 16px; padding: 10px 10px; }
+}
 
 /* ===================== TOOL LAYOUT ===================== */
 .tool-head { margin: 0 0 20px; }
@@ -515,15 +525,6 @@ a { color: #ffc2e0; }
 .led-caption { margin: 0; font-size: 0.76rem; color: var(--muted-2); text-align: center; }
 
 /* ===================== FAN LETTER RESULTS ===================== */
-.subtabs { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); margin-bottom: 18px; }
-.subtab {
-  border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.84rem;
-  padding: 9px 16px; border-radius: 999px; white-space: nowrap; transition: background 0.16s ease, color 0.16s ease;
-}
-.subtab:hover { color: var(--text); }
-.subtab.is-active { color: #170a2a; background: var(--grad); }
-.subpanel { animation: fadeUp 0.25s ease both; }
-
 .result-panel { display: flex; flex-direction: column; gap: 12px; min-height: 180px; }
 .empty-state {
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -771,9 +772,9 @@ body.led-fs-open { overflow: hidden; }
   .header-actions { gap: 6px; }
   .header-actions .btn-sm { padding: 7px 9px; font-size: 0.72rem; gap: 4px; }
   .tabbar-wrap { top: 58px; }
-  .tabbar { gap: 4px; padding: 5px; border-radius: 22px; }
-  .tab { font-size: 0.76rem; padding: 9px 6px; gap: 4px; }
-  .tab-ico { font-size: 0.86rem; }
+  .tabbar { gap: 4px; padding: 5px; border-radius: 20px; }
+  .tab { font-size: 0.78rem; padding: 9px 6px; gap: 5px; border-radius: 14px; }
+  .tab-ico { font-size: 0.88rem; }
   .hero { padding: 34px 0 26px; }
   .hero-badges .badge { font-size: 0.72rem; padding: 6px 10px; }
   .tool-wrap { padding-top: 18px; }
@@ -781,8 +782,6 @@ body.led-fs-open { overflow: hidden; }
   .preview-card, .led-stage-card { padding: 14px; }
   .canvas-shell-photocard { max-width: 300px; }
   .phone-frame { max-width: 276px; }
-  .subtabs { display: flex; width: 100%; }
-  .subtab { flex: 1; padding: 9px 6px; font-size: 0.78rem; }
   .letter-korean { font-size: 1rem; }
   .duo-color-row { grid-template-columns: 1fr; }
   .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

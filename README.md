@@ -6,6 +6,19 @@ Live: https://seoullocallab.github.io/kpop-fan-studio/
 
 Photocard deco, Korean fan letters, concert LED signs and Hangul name lockscreens for K-Pop fans everywhere. No sign-up, no uploads, no ads.
 
+## Tabs & deep links
+
+The studio has **4 independent tabs** (the Concert LED sign was split out of the Fan Letter tab into its own tab, first in the row). Every tab has a URL hash so any tab can be linked directly:
+
+| # | Tab | Hash |
+| --- | --- | --- |
+| 1 | 💡 Concert LED (default) | `#led` |
+| 2 | 💌 Fan Letter | `#letter` |
+| 3 | ✨ Photocard Deco | `#photocard` |
+| 4 | 🔒 Bias Lockscreen | `#lockscreen` |
+
+Opening `https://seoullocallab.github.io/kpop-fan-studio/#led` (or `#letter`, `#photocard`, `#lockscreen`) activates that tab immediately; with no hash the first tab (Concert LED) opens. Switching tabs updates the hash with `history.replaceState` — no page reload, no extra history entry and no extra GoatCounter pageview. On narrow screens (≤820px, including 390px phones) the 4 tabs lay out as a clean 2×2 grid with no horizontal overflow.
+
 ## The 3 tools
 
 ### 📸 Photocard Deco — Online Top-Loader Studio

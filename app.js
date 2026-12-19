@@ -1,10 +1,11 @@
 /* =========================================================
    K-Pop Fan Studio — app.js
    100% client-side · zero server · zero uploads
-   Tools:
-     1) Photocard Deco (Canvas)
-     2) Korean Fan Letter Generator + Concert LED Sign
-     3) Bias Color & Hangul Name Lockscreen (Canvas)
+   Tools (4 independent tabs, URL hash routed):
+     1) Concert LED Sign (#led, default)
+     2) Korean Fan Letter Generator (#letter)
+     3) Photocard Deco (Canvas) (#photocard)
+     4) Bias Color & Hangul Name Lockscreen (Canvas) (#lockscreen)
    ========================================================= */
 (function () {
   'use strict';
@@ -318,12 +319,21 @@
   }
 
   /* =====================================================
-     TABS (main + sub tabs)
+     TABS + URL HASH ROUTING (#led / #letter / #photocard / #lockscreen)
      ===================================================== */
   function initTabs() {
     const tabs = $$('.tabbar .tab');
     const panels = $$('.tab-panel');
-    function activate(name, focus) {
+    const tabNames = tabs.map((t) => t.dataset.tab);
+    const DEFAULT_TAB = tabNames.indexOf('led') >= 0 ? 'led' : tabNames[0];
+
+    function tabFromHash() {
+      const raw = String(location.hash || '').replace(/^#/, '').toLowerCase();
+      return tabNames.indexOf(raw) >= 0 ? raw : null;
+    }
+
+    function activate(name, focus, syncHash) {
+      if (tabNames.indexOf(name) < 0) name = DEFAULT_TAB;
       tabs.forEach((t) => {
         const on = t.dataset.tab === name;
         t.classList.toggle('is-active', on);
@@ -336,49 +346,43 @@
         p.classList.toggle('is-active', on);
         p.hidden = !on;
       });
+      // Keep the address bar in step with the active tab. history.replaceState never
+      // reloads the page, adds no history entry, and GoatCounter's count.js only counts
+      // page loads (no hashchange/pushState listener), so there is no extra pageview.
+      if (syncHash) {
+        const next = '#' + name;
+        if (location.hash !== next) {
+          try {
+            history.replaceState(null, '', location.pathname + location.search + next);
+          } catch (e) { /* the tab still switches even if the URL cannot be updated */ }
+        }
+      }
       window.dispatchEvent(new Event('resize'));
     }
+
     tabs.forEach((t, idx) => {
-      t.addEventListener('click', () => activate(t.dataset.tab));
+      t.addEventListener('click', () => activate(t.dataset.tab, false, true));
       t.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
           const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-          activate(tabs[next].dataset.tab, true);
+          activate(tabs[next].dataset.tab, true, true);
         } else if (e.key === 'Home') {
-          e.preventDefault(); activate(tabs[0].dataset.tab, true);
+          e.preventDefault(); activate(tabs[0].dataset.tab, true, true);
         } else if (e.key === 'End') {
-          e.preventDefault(); activate(tabs[tabs.length - 1].dataset.tab, true);
+          e.preventDefault(); activate(tabs[tabs.length - 1].dataset.tab, true, true);
         }
       });
     });
 
-    const subtabs = $$('.subtab');
-    const subpanels = $$('.subpanel');
-    function activateSub(name, focus) {
-      subtabs.forEach((t) => {
-        const on = t.dataset.subtab === name;
-        t.classList.toggle('is-active', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        t.tabIndex = on ? 0 : -1;
-        if (on && focus) t.focus();
-      });
-      subpanels.forEach((p) => {
-        const on = p.dataset.subpanel === name;
-        p.classList.toggle('is-active', on);
-        p.hidden = !on;
-      });
-      window.dispatchEvent(new Event('resize'));
-    }
-    subtabs.forEach((t, idx) => {
-      t.addEventListener('click', () => activateSub(t.dataset.subtab));
-      t.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + subtabs.length) % subtabs.length;
-          activateSub(subtabs[next].dataset.subtab, true);
-        }
-      });
+    // Deep links: /#led, /#letter, /#photocard, /#lockscreen open that tab right away;
+    // no hash (or an unknown one, like the #main skip link) falls back to the default LED tab.
+    activate(tabFromHash() || DEFAULT_TAB, false, false);
+
+    // Follow hash edits made outside the tab bar (pasted URL, back/forward, in-page links).
+    window.addEventListener('hashchange', () => {
+      const name = tabFromHash();
+      if (name) activate(name, false, false);
     });
   }
 
