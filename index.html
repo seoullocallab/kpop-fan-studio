@@ -262,9 +262,12 @@
               <div class="control-block">
                 <div class="block-head"><span class="step-num">2</span><h3>Pick a tone</h3></div>
                 <div class="chip-row" id="flTone" role="group" aria-label="Tone">
-                  <button type="button" class="choice-chip is-active" data-tone="sweet" aria-pressed="true">🍬 Sweet</button>
-                  <button type="button" class="choice-chip" data-tone="respectful" aria-pressed="false">🎀 Respectful</button>
-                  <button type="button" class="choice-chip" data-tone="playful" aria-pressed="false">😆 Playful</button>
+                  <button type="button" class="choice-chip is-active" data-tone="sweet" aria-pressed="true">💛 Sweet &amp; Warm</button>
+                  <button type="button" class="choice-chip" data-tone="respectful" aria-pressed="false">🙇 Polite &amp; Respectful</button>
+                  <button type="button" class="choice-chip" data-tone="playful" aria-pressed="false">🎀 Cute &amp; Playful</button>
+                  <button type="button" class="choice-chip" data-tone="hype" aria-pressed="false">🔥 Hype &amp; Energetic</button>
+                  <button type="button" class="choice-chip" data-tone="poetic" aria-pressed="false">🌙 Emotional &amp; Poetic</button>
+                  <button type="button" class="choice-chip" data-tone="bestie" aria-pressed="false">💌 Bestie / Casual</button>
                 </div>
               </div>
               <div class="control-block">
@@ -442,7 +445,7 @@
       <section class="tab-panel" id="panel-lockscreen" role="tabpanel" aria-labelledby="tab-lockscreen" data-panel="lockscreen" hidden>
         <div class="tool-head">
           <h2>✨ Bias Color &amp; Hangul Name Lockscreen</h2>
-          <p>Type your English name, pick a vibe and your bias/fandom colors, and get a 9:16 lockscreen with your name in Hangul. Optionally add your own background photo — it never leaves your device.</p>
+          <p>Type your English name, pick a vibe, a wallpaper design and your bias/fandom colors, and get a 9:16 lockscreen with your name in Hangul. Optionally add your own background photo — it never leaves your device.</p>
         </div>
 
         <div class="tool-grid">
@@ -477,6 +480,10 @@
 
             <div class="control-block">
               <div class="block-head"><span class="step-num">3</span><h3>Bias &amp; fandom colors <span class="opt-tag">Primary &amp; Accent</span></h3></div>
+              <p class="field-label">Wallpaper design</p>
+              <div class="chip-row design-row" id="lsDesigns" role="group" aria-label="Wallpaper design"></div>
+              <p class="hint">Six Canvas artwork styles — each adapts to your Primary &amp; Accent colors below. With a background photo uploaded, your photo shows instead.</p>
+              <p class="field-label" style="margin-top:14px">Fandom color palette</p>
               <div class="theme-grid" id="lsThemes" role="group" aria-label="Fandom color duo presets"></div>
               <div class="duo-color-row">
                 <label class="duo-color" for="lsBiasColor"><span class="duo-dot" id="lsBiasDot" aria-hidden="true"></span>Primary · Bias <input type="color" id="lsBiasColor" value="#7B2CBF"></label>
@@ -510,6 +517,7 @@
               </div>
               <div class="preview-actions">
                 <button type="button" class="btn btn-primary btn-lg" id="lsDownload">⬇️ Download Lockscreen PNG</button>
+                <button type="button" class="btn btn-ghost" id="lsReset">↺ Reset</button>
               </div>
               <p class="led-caption">9:16 · 1080 × 1920 · ready for your phone lockscreen</p>
             </div>

@@ -95,6 +95,23 @@
     return buttons;
   }
 
+  function buildDesignButtons(container, onPick, activeId) {
+    if (!container) return [];
+    container.innerHTML = '';
+    return LS_DESIGNS.map((d) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'design-chip';
+      btn.dataset.design = d.id;
+      btn.setAttribute('aria-pressed', d.id === activeId ? 'true' : 'false');
+      if (d.id === activeId) btn.classList.add('is-active');
+      btn.textContent = d.label;
+      btn.addEventListener('click', () => onPick(d, btn));
+      container.appendChild(btn);
+      return btn;
+    });
+  }
+
   function buildFontButtons(container, onPick, activeId) {
     if (!container) return [];
     container.innerHTML = '';
@@ -237,6 +254,51 @@
   }
   function readableAccent(primary, accent) {
     return hexLuminance(primary) > 0.68 ? accent : primary;
+  }
+
+  /* ---------- color + deterministic randomness helpers (wallpaper designs) ---------- */
+  function hexToRgbTriplet(hex) {
+    const h = String(hex || '#ffffff').replace('#', '');
+    const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    const n = parseInt(full, 16);
+    if (isNaN(n)) return [255, 255, 255];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function mixColor(a, b, t) {
+    const A = hexToRgbTriplet(a), B = hexToRgbTriplet(b);
+    const k = Math.max(0, Math.min(1, t == null ? 0.5 : t));
+    return rgbToHex(A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k);
+  }
+  function hexToHsl(hex) {
+    const rgb = hexToRgbTriplet(hex).map((v) => v / 255);
+    const r = rgb[0], g = rgb[1], b = rgb[2];
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0; const l = (max + min) / 2; let s = 0;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (max === g) h = ((b - r) / d + 2);
+      else h = ((r - g) / d + 4);
+      h *= 60;
+    }
+    return { h: h, s: s * 100, l: l * 100 };
+  }
+  function hslCss(h, s, l, a) {
+    return 'hsla(' + (((h % 360) + 360) % 360).toFixed(0) + ',' + s + '%,' + l + '%,' + (a == null ? 1 : a) + ')';
+  }
+  function seededRandom(seed) {
+    let t = seed >>> 0;
+    return function () {
+      t += 0x6D2B79F5;
+      let r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
   }
 
   function downloadCanvasPng(canvas, filename, okMessage, failMessage) {
@@ -1879,6 +1941,42 @@
         P('오늘도 화이팅!', 'Oneuldo hwaiting!', 'Fighting today, too!'),
         P('우리 함께 달리자!', 'Uri hamkke dallija!', "Let's run together!")
       ]
+    },
+    hype: {
+      greet: [
+        P('{v}!!', '{v}!!', '{nick}!!'),
+        P('{v}!! 오늘도 달린다!', '{v}!! Oneuldo dallinda!', "{nick}!! Let's gooo!"),
+        P('{v}! 준비됐지?!', '{v}! Junbidwaetji?!', '{nick}! Are you ready?!')
+      ],
+      close: [
+        P('진짜 최고!! 완전 레전드!', 'Jinjja choego!! Wanjeon redeondeu!', 'Truly the best!! Absolute legend!'),
+        P('이게 바로 최애의 힘이야!! 앞으로도 쭉 달린다!', 'Ige baro choeaeui himiya!! Apeurodo jjuk dallinda!', 'This is the power of a bias!! Charging ahead from here on out!'),
+        P('최애는 못 참지! 무한 응원 간다!!', 'Choeaeneun mot chamji! Muhan eungwon ganda!!', "Can't resist my bias! Infinite cheering incoming!!")
+      ]
+    },
+    poetic: {
+      greet: [
+        P('사랑하는 {v},', 'Saranghaneun {v},', 'My dearest {nick},'),
+        P('{nick}에게,', '{nick}ege,', 'To {nick},'),
+        P('별빛 아래 {v},', 'Byeolbit arae {v},', 'Under the starlight, {nick},')
+      ],
+      close: [
+        P('언제나 같은 자리에서 응원할게요. 정말 고마워요.', 'Eonjena gateun jarieseo eungwonhalgeyo. Jeongmal gomawoyo.', 'I will always be cheering for you from the same place. Thank you so much.'),
+        P('오늘도 내 마음 한켠에 그대가 반짝이고 있어요.', 'Oneuldo nae maeum hankyeone geudaega banjjagigo isseoyo.', 'Today, too, you are shining in a corner of my heart.'),
+        P('그대가 있어서 나의 계절은 늘 따뜻해요.', 'Geudaega isseoseo naui gyejeoreun neul ttatteutaeyo.', 'Because you are here, my seasons always stay warm.')
+      ]
+    },
+    bestie: {
+      greet: [
+        P('{v}!!', '{v}!!', '{nick}!!'),
+        P('야, {v}!', 'Ya, {v}!', 'Hey, {nick}!'),
+        P('{v}~', '{v}~', '{nick}~')
+      ],
+      close: [
+        P('오늘도 진짜 고생 많았어! 언제나 네 편인 거 알지?', 'Oneuldo jinjja gosaeng manhasseo! Eonjena ne pyeonin geo alji?', "You worked so hard today, too! You know I'm always on your side, right?"),
+        P('암튼 난 무조건 네 편이야. 내일도 같이 힘내자!', 'Amteun nan mujogeon ne pyeoniya. Naeildo gachi himnaeja!', "Anyway, I'm 100% on your side. Let's power through tomorrow together too!"),
+        P('자주 연락해, 알았지? 나는 늘 응원 대기 중이니까!', 'Jaju yeollakhae, aratji? Naneun neul eungwon daejung-inikka!', "Text me often, okay? I'm always on cheering standby!")
+      ]
     }
   };
 
@@ -1898,6 +1996,21 @@
         P('컴백한다고? 오늘부터 내 플레이리스트는 너로 고정이야! 빨리 무대 보여 줘, 기다리다 목 빠질 것 같아!', 'Keombaekhandago? Oneulbuteo nae peulleiriseuteuneun neoro gojeongiya! Ppalli mudae boyeo jwo, gidarida mok ppajil geot gata!', "A comeback?! My playlist is locked on you from today! Show me that stage already — I've been waiting so long my neck's about to fall off!"),
         P('새 앨범 소식에 심장이 멈출 뻔했어! 이번에도 내 최애 자리는 굳건하다. 무대에서 순식간에 심쿵하게 해 줘!', 'Sae aelbeom sosige simjangi meomchul ppeonhaesseo! Ibeonedo nae choeae jarineun gutgeonhada. Mudae eseo sunsikgane simkung hage hae jwo!', 'The new album news nearly stopped my heart! My bias spot remains firmly yours. Make my heart flutter in a second on stage!'),
         P('컴백 기념으로 오늘은 떡볶이 먹을 거야! 물론 스트리밍도 빼놓지 않고! 이번 활동도 함께 달리자!', 'Keombaek ginyeomeuro oneureun tteokbokki meogeul geoya! Mullon seuteurimingdo ppaenochi anko! Ibeon hwaldongdo hamkke dallija!', "For the comeback celebration, I'm having tteokbokki today! Streaming included, of course! Let's run this era together!")
+      ],
+      hype: [
+        P('드디어 컴백이다!! 앨범부터 무대까지 전부 기대 이상일 거라 확신해! 시작부터 끝까지 다 터질 준비됐어!', 'Deudieo keombaekida!! Aelbeombuteo mudaekkaji jeonbu gidae isangil geora hwaksinhae! Sijakbuteo kkeutkkaji da teojil junbidwaesseo!', "It's finally comeback day!! I'm sure the album and the stages will exceed every expectation! I'm ready for it to blow up from start to finish!"),
+        P('컴백 소식에 온몸이 두근두근!! 스트리밍, 다운로드, 투표까지 총력전 간다! 이번 활동 완전 접수하자!', 'Keombaek sosige onmomi dugeundugeun!! Seuteuriming, daunrodeu, tupyokkaji chongnyeokjeon ganda! Ibeon hwaldong wanjeon jeopsuhaja!', "My whole body is pounding at the comeback news!! Streaming, downloads, voting — full force! Let's own this era!"),
+        P('이번 컴백은 진짜 레전드 각이야!! {nick}의 무대를 생각만 해도 벌써부터 심장이 터질 것 같아!', 'Ibeon keombaekeun jinjja redeondeu gagiya!! {nick}ui mudaereul saenggakman haedo beolsseobuteo simjangi teojil geot gata!', "This comeback is heading straight for legend status!! Just thinking about {nick}'s stage makes my heart about to burst!")
+      ],
+      poetic: [
+        P('새로운 계절이 다시 시작되는 순간, 제 마음에도 오래 기다린 봄이 찾아온 것 같아요. 그 계절의 모든 노래를 천천히, 오래 듣고 싶어요.', 'Saeloun gyejeori dasi sijakdoeneun sungan, je maeumedo orae gidarin bomi chajaon geot gatayo. Geu gyejeolui modeun noraereul cheoncheonhi, orae deutgo sipeoyo.', 'The moment your new season begins again, it feels like a long-awaited spring has arrived in my heart too. I want to listen to every song of that season — slowly, for a long time.'),
+        P('오랜 침묵 끝에 피어난 그 목소리는, 밤하늘의 별처럼 조용하지만 누구보다 선명하게 빛나요.', 'Oraen chimmuk kkeute pieonan geu moksorineun, bamhaneurui byeolcheoreom joyonghajiman nuguboda seonmyeonghage bitnayo.', "That voice, blossoming after a long silence, shines quietly like a star in the night sky — yet clearer than anyone else's."),
+        P('기다림의 시간만큼 더 깊어진 모습을 이번 컴백에서 만나게 될 거예요. 그 모든 순간을 마음에 새겨 둘게요.', 'Gidarimui siganmankeum deo gipeojin moseubeul ibeon keombaekeseo mannage doel geoyeyo. Geu modeun sunganeul maeume saegyeo dulgeyo.', "In this comeback I'll meet the you who has grown deeper through the waiting. I'll engrave every one of those moments in my heart.")
+      ],
+      bestie: [
+        P('컴백 축하해, 일단 앨범부터 들을게! 티저 보고 이미 설레서 잠 못 잤거든. 이번 타이틀곡 반드시 터진다!', 'Keombaek chukhahae, ildan aelbeombuteo deureulge! Tijeo bogo imi seolleseo jam mot jatgeodeun. Ibeon taiteulgok bandeusi teojinda!', "Congrats on the comeback — okay, I'm playing the album first! I already couldn't sleep because the teaser got me so excited. This title track is definitely blowing up!"),
+        P('야, 이번 컴백 진짜 기다렸다? 나는 무대 직캠 기다리느라 벌써 목 빠질 것 같아. 빨리 보여 줘!', 'Ya, ibeon keombaek jinjja gidaryeotda? Naneun mudae jikgaem gidarineura beolsseo mok ppajil geot gata. Ppalli boyeo jwo!', "Hey, did you wait for this comeback? I'm already dying waiting for the stage fan-cams. Show us already!"),
+        P('이번 컴백도 내가 끝까지 같이 달린다! 스밍하고, 기록 남기고, 안 빠지고! 내가 알바다!', 'Ibeon keombaekdo naega kkeutkkaji gachi dallinda! Seuminghago, girok namgigo, an ppajigo! Naega albada!', "I'm running with you to the end this comeback too! Streaming, logging, never missing a thing! That's what I'm here for!")
       ]
     },
     birthday: {
@@ -1915,6 +2028,21 @@
         P('생일이라고? 이건 내가 케이크 들고 축하하러 가야 하는 건데! 오늘은 {nick}{s} 세상에서 제일 주인공이야!', 'Saengirirago? Igeon naega keikeu deulgo chukhahareo gaya haneun geonde! Oneureun {nick}{s} sesangeseo jeil juingongiya!', "It's your birthday?! Then I should grab a cake and come celebrate! Today you're the star of the whole world, {nick}!"),
         P('생일 축하해! 오늘 하루만큼은 최애도 잠깐 내려놓고... 농담! 생일이니까 더 최애 할게!', 'Saengil chukhahae! Oneul harumankeumeun choeaedo jamkkan naeryeonoko... nongdam! Saengirinikka deo choeae halge!', "Happy birthday! Just for today I'll put my bias down for a moment... Just kidding! Since it's your birthday, I'll bias you even harder!"),
         P('생일인 {nick}에게 특별 선물! 마음만 대신 보낼게. 받아라, 내 최고의 응원 한 보따리!', 'Saengirin {nick}ege teukbyeol seonmul! Maeumman daesin bonaelge. Badara, nae choegoui eungwon han bodari!', 'A special gift for birthday {nick}! I can only send my heart instead. Take it — a whole bundle of my best cheering!')
+      ],
+      hype: [
+        P('{v}!! 생일 진짜진짜 축하해!! 오늘은 온 세상이 다 너의 날이야! 하루 종일 파티 모드로 달리자!!', '{v}!! Saengil jinjjajinjja chukhahae!! Oneureun on sesangi da neoui nariya! Haru jongil pati modeuro dallija!!', "{nick}!! Happy happy birthday!! Today the whole world is yours! Let's go full party mode all day!!"),
+        P('생일이라니!! 이건 진짜 빅 이벤트잖아! 케이크, 선물, 축하 전부 다 준비됐어! 오늘 제일 빛나는 주인공은 바로 {nick}!!', 'Saengirirani!! Igeon jinjja big ibenteujanha! Keikeu, seonmul, chukha jeonbu da junbidwaesseo! Oneul jeil bitnaneun juingongeun baro {nick}!!', "It's your birthday!! This is a major event! Cake, presents, celebration — everything's ready! The brightest star today is {nick}!!"),
+        P('{nick} 생일 축하한다!! 신나는 생일 보내고, 올 한 해도 엄청난 일들만 가득하길 바라! 생일 빵빠레!!', '{nick} saengil chukhahanda!! Sinnaneun saengil bonaego, ol han haedo eomcheongnan ildeulman gadeuk hagil bara! Saengil ppangppare!!', "Happy birthday, {nick}!! Have an awesome day, and here's to a year packed with amazing things! Birthday fanfare!!")
+      ],
+      poetic: [
+        P('세상에 태어나 준 그날을, 오래오래 기억할게요. 소중한 사람의 생일에 별을 하나 더 띄워 두고 싶어요.', 'Sesange taeeona jun geunareul, oraeorae gieokhalgeyo. Sojunghan saramui saengire byeoreul hana deo ttuiwo dugo sipeoyo.', 'The day you were born into this world — I will remember it for a long, long time. On the birthday of someone so precious, I want to hang one more star in the sky.'),
+        P('오늘이라는 하루가 가장 부드럽고 따뜻한 빛으로 내려앉기를 바라요. 아무 걱정 없이 활짝 웃는 하루이기를 바라요.', 'Oneuriraneun haruga gajang budeureopgo ttatteuthan bicheuro naeryeoanjigireul barayo. Amu geokjeong eopsi hwaljjak unneun haruigireul barayo.', 'I hope today settles upon you as the gentlest, warmest light. I hope it is a day of wide, carefree smiles.'),
+        P('그대가 태어난 날이 있어서 지금의 저도 숨 쉬고, 꿈꾸고, 노래할 수 있어요. 정말 고마운 날이에요.', 'Geudaega taeeonan nari isseoseo jigeumui jeodo sum swigo, kkumkkugo, noraehal su isseoyo. Jeongmal gomaun narieyo.', 'Because the day you were born exists, I too can breathe, dream, and sing today. It is a truly precious day.')
+      ],
+      bestie: [
+        P('생일 축하해!! 선물은... 내 마음을 보내는 걸로 대신할게. 농담이고 진짜 축하해! 오늘은 네가 주인공이야!', 'Saengil chukhahae!! Seonmureun... nae maeumeul bonaeneun geollo daesinhalge. Nongdamigo jinjja chukhahae! Oneureun nega juingongiya!', "Happy birthday!! Your present... I'll replace it with my heart. Just kidding — seriously, happy birthday! Today you're the main character!"),
+        P('오늘 하루 제대로 즐겨! 맛있는 거 먹고, 원하는 거 다 하면서! 생일이니까 다 허락!', 'Oneul haru jedaero jeulgyeo! Masinneun geo meokgo, wonhaneun geo da hamyeonseo! Saengirinikka da heorak!', "Enjoy today to the fullest! Eat something delicious and do whatever you want! It's your birthday, so everything's allowed!"),
+        P('생일 진짜 축하해~! 우리 다음 생일에도, 그다음에도 쭉 같이 있자! 케이크는 내가 사는 걸로!', 'Saengil jinjja chukhahae~! Uri daeum saengiredo, geudaeumedo jjuk gachi itja! Keikeuneun naega saneun geollo!', "Happy birthday for real~! Next birthday, and the one after — let's stay together forever! Cake's on me!")
       ]
     },
     concert: {
@@ -1932,6 +2060,21 @@
         P('오늘 무대 진짜 미쳤어, 최고였어! 목이 다 쉬었는데도 또 보고 싶다. 다음 공연도 내가 1열 예약할게!', 'Oneul mudae jinjja michyeosseo, choegoyeosseo! Mogi da swieonneundedo tto bogo sipda. Daeum gongyeondo naega illyeol yeyakhalge!', "Today's stage was insane — the best! My voice is gone and I still want more. I'm booking front row for the next concert!"),
         P('공연 보고 심장이 아직도 뛴다! 이게 바로 최애의 힘이구나! 응원봉 손에서 안 떨어졌어!', 'Gongyeon bogo simjangi ajikdo ttwinda! Ige baro choeaeui himiguna! Eungwonbong soneseo an tteoreojyeosseo!', 'My heart is still racing after the concert! So this is the power of a bias! My lightstick never left my hand!'),
         P('공연 왔다가 인생 걸렸다! 노래, 비주얼, 무대 매너까지 완벽 그 자체! 오늘은 평생 기억할게!', 'Gongyeon watdaga insaeng geollyeotda! Norae, bijueol, mudae maeneokkaji wanbyeok geu jache! Oneureun pyeongsaeng gieokhalge!', "I came to a concert and lost my whole heart! Vocals, visuals, stage manners — perfection itself! I'll remember today for the rest of my life!")
+      ],
+      hype: [
+        P('공연 간다!! 응원봉 준비 완료, 목 준비 완료! 오늘 무대는 진짜 미쳐 버릴 거야! {nick}, 무대 위에서 불태워 줘!!', 'Gongyeon ganda!! Eungwonbong junbi wallyo, mok junbi wallyo! Oneul mudaeneun jinjja michyeo beoril geoya! {nick}, mudae wieseo bultae jwo!!', "Concert time!! Lightstick ready, voice ready! Today's stage is going to be insane! Burn it down on stage, {nick}!!"),
+        P('오늘 공연 1초도 눈 못 깜빡이겠어!! 무대 찢는 {nick}의 모습, 오늘 직관각 제대로 잡았다!', 'Oneul gongyeon ilchodo nun mot kkamppagigesseo!! Mudae jjineun {nick}ui moseup, oneul jikgwan-gak jedaeroro jabatda!', "I won't be able to blink for a single second at today's concert!! I've got the perfect seats to see {nick} tear up the stage!"),
+        P('앵콜까지 달린다!! 오늘 무대 진짜 찢었다!! {nick}의 무대로 심장을 불태울 준비 됐어! 가자, 콘서트장으로!!', 'Aengkolkkaji dallinda!! Oneul mudae jinjja jjijeotda!! {nick}ui mudaero simjangeul bultaeul junbi dwaesseo! Gaja, konseoteujang euro!!', "Going all the way to the encore!! You tore up the stage today, {nick}!! Tonight I'm ready to set my heart on fire with your stage! Let's go, to the concert!!")
+      ],
+      poetic: [
+        P('수많은 불빛 사이에서 그대를 바라보던 그 순간, 세상이 잠깐 멈춘 것처럼 느껴졌어요. 같은 공기를 마시며 같은 노래를 불렀던 그 밤을 오래 간직할게요.', 'Sumanheun bulbit saieseo geudaereul barabodeon geu sungan, sesangi jamkkan meomchun geotcheoreom neukkyeojyeosseoyo. Gateun gonggireul masimyeo gateun noraereul bulleotdeon geu bameul orae ganjikhalgeyo.', "The moment I looked at you among countless lights, it felt as if the world paused for a second. I'll long treasure that night we breathed the same air and sang the same song."),
+        P('무대 위에 선 그대는 마치 밤하늘의 별처럼 빛났고, 그 빛은 객석 깊숙이까지 조용히 스며들었어요.', 'Mudae wie seon geudaeneun machi bamhaneurui byeolcheoreom bitnasseo, geu bicheun gaekseok gipsugikkaji joyonghi seumyeodeureosseoyo.', 'Standing on stage, you shone like a star in the night sky, and that light seeped quietly deep into the crowd.'),
+        P('오늘 함께한 이 순간은 오래도록 제게 힘이 될 거예요. 다시 만나는 날까지, 그 목소리를 가슴에 담아 둘게요.', 'Oneul hamkkehan i sunganeun oraedorok jege himi doel geoyeyo. Dasi mannaneun nalkkaji, geu moksorireul gaseume dama dulgeyo.', "This moment we shared today will be my strength for a long time. Until the day we meet again, I'll keep your voice in my heart.")
+      ],
+      bestie: [
+        P('오늘 공연 진짜 미쳤어!! 목 다 쉬었는데도 계속 따라 부르고 있었어. 너무 좋아서 눈물 날 뻔했다?', 'Oneul gongyeon jinjja michyeosseo!! Mok da swieonneundedo gyesok ttara bureugo isseosseo. Neomu joaseo nunmul nal ppeonhaetda?', "Today's concert was insane!! My voice was gone and I was still singing along. It was so good I almost cried, honestly!"),
+        P('야, 오늘 직캠 필수다! 무대 위 네 표정 하나하나 다 저장할 거야. 공연 후기 지금 바로 쓰러 간다!', 'Ya, oneul jikgaem pilsuda! Mudae wi ne pyojeong hanahana da jeojanghal geoya. Gongyeon hugi jigeum baro sseureo ganda!', "Hey, today's fan-cams are a must! I'm saving every single expression on stage. Going to write my concert review right now!"),
+        P('오늘 무대 보느라 내 목이랑 팔 다 나갔어ㅋㅋ 응원봉 흔드느라 힘 빠져서 집에 누워 있다. 그래도 다음 공연도 간다!', 'Oneul mudae boneura nae mogirang pal da nagasseo keke. Eungwonbong heundeuneura him ppajyeoseo jibe nuwo itda. Geuraedo daeum gongyeondo ganda!', "My throat and arms are done for after watching your stage lol. I'm lying at home wiped out from waving my lightstick. Still going to the next concert anyway!")
       ]
     },
     daily: {
@@ -1949,6 +2092,21 @@
         P('밥 먹었어? 나는 {nick} 생각하면서 먹었어! 오늘도 잘 지내고 있지? 힘들면 나 불러!', 'Bap meogeosseo? Naneun {nick} saenggakhamyeonseo meogeosseo! Oneuldo jal jinaego itji? Himdeulmyeon na bulleo!', 'Did you eat? I ate while thinking of you, {nick}! Doing okay today? Call me if it gets hard!'),
         P('{nick}의 하루에 행복 충전 완료! 내가 24시간 응원 대기 중이니까 필요하면 언제든 불러!', '{nick}ui harue haengbok chungjeon wallyo! Naega 24sigan eungwon daejungiminikka piryohamyeon eonjedeun bulleo!', "Happiness charging for {nick}'s day is complete! I'm on 24-hour cheering standby, so call me anytime!"),
         P('오늘도 무사히 하루 보내서 다행이야! 그냥 사랑해! 오늘도 화이팅!', 'Oneuldo musahi haru bonaeseo dahaengiya! Geunyang saranghae! Oneuldo hwaiting!', 'Glad you got through today safely! I just love you! Fighting today, too!')
+      ],
+      hype: [
+        P('오늘도 빡세게 달려가는 {nick}!! 너무 무리하지 말고 밥도 꼭 챙겨 먹어! 내 응원 에너지 충전 완료!!', 'Oneuldo ppaksege dallyeoganeun {nick}!! Neomu murihaji malgo bapdo kkok chaenggyeo meogeo! Nae eungwon eneoji chungjeon wallyo!!', "{nick} is going full throttle today too!! Don't overdo it and make sure you eat! My cheer energy is fully charged!!"),
+        P('오늘 하루도 최선을 다한 {nick} 최고!! 피곤하면 바로 쉬고, 내일은 더 신나게 달리자!', 'Oneul harudo choeseoneul dahan {nick} choego!! Pigonhamyeon baro swigo, naeireun deo sinnage dallija!', "{nick} gave today their all — the best!! If you're tired, rest right away; tomorrow we'll run even harder!"),
+        P('기운 없어도 {nick} 생각하면 바로 부스트 ON!! 오늘도 완전 럭키비키한 하루 보내자!!', 'Giun eopseodo {nick} saenggakhamyeon baro boseuteu ON!! Oneuldo wanjeon leokibikihan haru bonaeja!!', "Even when I'm low on energy, thinking of {nick} is instant boost ON!! Let's have a totally lucky-vicky day today!!")
+      ],
+      poetic: [
+        P('오늘 하루는 어땠어요? 힘든 날이었다면, 조용히 내려앉은 밤처럼 그냥 푹 쉬어도 괜찮아요. 그대의 하루가 조금은 가벼워지기를 바라요.', 'Oneul haruneun eottaesseoyo? Himdeun nariyeotdamyeon, joyonghi naeryeoanjeun bamcheoreom geunyang puk swieodo gwaenchanayo. Geudaeui haruga jogeumeun gabyeowojigireul barayo.', 'How was your day? If it was hard, it\'s okay to just rest, like the quiet night settling in. I hope your day feels a little lighter.'),
+        P('밤하늘의 별처럼 늘 같은 자리에서 빛나줘서 고마워요. 오늘도 그 빛이 나의 하루를 조용히 밝혀 주었어요.', 'Bamhaneurui byeolcheoreom neul gateun jarieseo bitnajwoseo gomawoyo. Oneuldo geu bichi naui harureul joyonghi balkhyeo jueosseoyo.', 'Thank you for always shining in the same place like a star in the night sky. Today, too, that light quietly brightened my day.'),
+        P('서툰 하루였어도 괜찮아요. 달이 차오르듯, 천천히 나아가면 되니까요. 그대의 밤이 평안하기를 바라요.', 'Seotun haruyeosseodo gwaenchanayo. Dari chaoreudeut, cheoncheonhi naagagamyeon doenikkayo. Geudaeui bami pyeonganhagireul barayo.', 'Even a clumsy day is okay. Like the moon filling up, we can move forward slowly. I hope your night is peaceful.')
+      ],
+      bestie: [
+        P('오늘 하루는 어땠어? 밥은 먹었어? 나는 네가 끼니 잘 챙겨 먹는지가 제일 궁금해. 꼭 먹어!', 'Oneul haruneun eottaesseo? Babeun meogeosseo? Naneun nega kkini jal chaenggyeo meongneunji-ga jeil gunggeumhae. Kkok meogeo!', "How was today? Did you eat? What I want to know most is whether you're having your meals. Eat, okay!"),
+        P('힘들면 힘들다고 해. 언제나 내가 들어 줄게. 나는 네 편이니까, 그냥 그게 다야.', 'Himdeulmyeon himdeuldago hae. Eonjena naega deureo julge. Naneun ne pyeoninikka, geunyang geuge daya.', "When it's hard, just say it's hard. I'll always listen. I'm on your side — that's all there is to it."),
+        P('오늘 하루도 무사히 보내서 다행이야! 꿀 같은 꿀잠 자고 내일 또 신나게 놀자!', 'Oneul harudo musahi bonaeseo dahaengiya! Kkul gateun kkuljam jago naeil tto sinnage nolja!', "Glad you got through today in one piece! Get some sweet, honey-like sleep and let's have fun again tomorrow!")
       ]
     },
     thankyou: {
@@ -1966,12 +2124,27 @@
         P('고마워! 내 인생에 이런 최애가 있다니! 덕분에 매일 행복 수치가 만땅이야!', 'Gomawo! Nae insaenge ireon choeaega itdani! Deokbune maeil haengbok suchiga manttangiya!', 'Thank you! A bias like you in my life?! Thanks to you, my happiness meter is maxed out every day!'),
         P('감사 폭격 준비 완료! 고맙다고 백 번 말해도 모자라! 정말 고마워, 최애야!', 'Gamsa pokgyeok junbi wallyo! Gomapdago baek beon malhaedo mojara! Jeongmal gomawo, choeaeya!', "Gratitude barrage ready! Saying thank you a hundred times wouldn't be enough! Thank you so much, my bias!"),
         P('{nick} 덕분에 오늘도 힘내기 성공! 보답은 무한 응원으로 하겠습니다!', '{nick} deokbune oneuldo himnaegi seonggong! Bodeubeun muhan eungwoneuro hagetseumnida!', 'Thanks to you, {nick}, I powered through today again! My repayment will be infinite cheering!')
+      ],
+      hype: [
+        P('진짜 진심으로 고마워!! {nick} 덕분에 매일매일이 에너지 넘치고 신나! 앞으로도 계속 빛내 줘!!', 'Jinjja jinsimeuro gomawo!! {nick} deokbune maeilmaeiri eneoji neomchigo sinna! Apeurodo gyesok bitnae jwo!!', 'Thank you for real!! Thanks to you, {nick}, every single day is full of energy and excitement! Keep shining for us!!'),
+        P('{nick} 최고!! 존재 자체가 레전드! 오늘도 내 하루를 완전 신나게 만들어 줘서 고맙다!', '{nick} choego!! Jonjae jachega redeondeu! Oneuldo nae harureul wanjeon sinnage mandeureo jwoseo gomapda!', '{nick} is the best!! Your very existence is legendary! Thank you for making my day this exciting again!'),
+        P('고마움 한 보따리 다 쏜다!! {nick}, 앞으로도 쭉쭉 달리자! 내 응원은 무한 업그레이드 중!!', 'Gomaum han bodari da ssonda!! {nick}, apeurodo jjukjjuk dallija! Nae eungwoneun muhan eopgeureideu jung!!', "Sending you a whole overflowing bundle of thanks!! Let's keep charging ahead together, {nick}! My cheering is in endless upgrade mode!!")
+      ],
+      poetic: [
+        P('그대가 내게 준 힘은 참 크게 다가와요. 그대의 노래가 있어 내 하루는 한층 더 빛났어요.', 'Geudaega naege jun himeun cham keuge dagawayo. Geudaeui noraega isseo nae haruneun hancheung deo bitnasseoyo.', 'The strength you give me means so much. Because your songs are here, my days shine a little brighter.'),
+        P('그대가 건네준 노래와 말들이 제 안에 조용히 쌓여 가고 있어요. 언제나 감사한 마음으로 간직할게요.', 'Geudaega geonnejun noraewa maldeuri je ane joyonghi ssayeo gago isseoyo. Eonjena gamsahan maeumeuro ganjikhalgeyo.', 'The songs and words you have given me are quietly piling up inside me. I will always treasure them with gratitude.'),
+        P('그대의 빛이 닿는 곳마다 따뜻함이 번져요. 그 빛을 만들어 주는 그대가 늘 고맙고, 오래오래 응원할게요.', 'Geudaeui bichi danneun gotmada ttatteuthami beonjyeoyo. Geu bicheul mandeureo juneun geudaega neul gomapgo, oraeorae eungwonhalgeyo.', 'Wherever your light reaches, warmth spreads. I am always grateful for you who make that light — and I will cheer for you for a long, long time.')
+      ],
+      bestie: [
+        P('고마웠다가 아니라 지금도 고마워! 네 덕분에 힘든 날도 웃으면서 넘겼어. 진심이야.', 'Gomawotdaga anira jigeumdo gomawo! Ne deokbune himdeun naredo useumyeonseo neomgyeosseo. Jinsimiya.', 'Not "I was thankful" — I\'m thankful right now! Because of you, I got through hard days with a smile. I mean it.'),
+        P('덕분에 오늘도 웃음 사러 왔다! 네가 있어서 내 하루가 두 배로 재밌어진 거 알지?', 'Deokbune oneuldo useum sareo watda! Nega isseoseo nae haruga du baero jaemiteojin geo alji?', 'I came to get my daily laugh thanks to you! You know you make my days twice as fun, right?'),
+        P('진짜 고마워! 말로 하니까 쑥스럽네ㅋㅋ 아무튼 앞으로도 우리 쭉 같이 가자! 나는 안 갈게!', 'Jinjja gomawo! Mallo hanikka ssukseureopne keke. Amuteun apeurodo uri jjuk gachi gaja! Naneun an galge!', "Thank you for real! Saying it out loud is kinda awkward lol. Anyway, let's keep going together from now on too! I'm not going anywhere!")
       ]
     }
   };
 
   const FL_OCCASION_LABELS = { comeback: 'Comeback', birthday: 'Birthday', concert: 'Concert', daily: 'Daily Support', thankyou: 'Thank You' };
-  const FL_TONE_LABELS = { sweet: 'Sweet', respectful: 'Respectful', playful: 'Playful' };
+  const FL_TONE_LABELS = { sweet: 'Sweet & Warm', respectful: 'Polite & Respectful', playful: 'Cute & Playful', hype: 'Hype & Energetic', poetic: 'Emotional & Poetic', bestie: 'Bestie / Casual' };
 
   /* ---------- Hangul romanization (for nicknames typed in Korean) ---------- */
   const HANGUL_CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -2853,6 +3026,14 @@
   const LS_W = 1080;
   const LS_H = 1920;
   const LS_PHRASES = ['오늘도 빛나는 너', '너는 나의 별', '사랑해, 영원히', '내 우주는 너야', '빛나는 너에게', '함께라서 행복해', '너의 계절을 응원해', '오늘도 내 최애'];
+  const LS_DESIGNS = [
+    { id: 'aura', label: '✨ Dreamy Aura' },
+    { id: 'starry', label: '🌌 Starry Night' },
+    { id: 'holo', label: '🪩 Y2K Holo' },
+    { id: 'clouds', label: '☁️ Pastel Clouds' },
+    { id: 'coquette', label: '🎀 Coquette Grid' },
+    { id: 'editorial', label: '🖤 Minimal Editorial' }
+  ];
 
   function initLockscreen() {
     const canvas = $('#lsCanvas');
@@ -2875,7 +3056,7 @@
     const state = {
       enName: '', hangul: '', phraseIndex: 0, customPhrase: '',
       bias: FANDOM_THEMES[0].primary, fandom: FANDOM_THEMES[0].accent,
-      fontId: 'jua',
+      fontId: 'jua', design: 'aura',
       img: null, imgUrl: '', dim: 0.55
     };
 
@@ -2941,11 +3122,529 @@
       ctx.restore();
     }
 
+    function drawTrackedText(text, x, y, align, font, color, spacing, shadow) {
+      ctx.save();
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      const chars = Array.from(text);
+      const widths = chars.map((c) => ctx.measureText(c).width);
+      const total = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+      let cx = align === 'right' ? x - total : (align === 'center' ? x - total / 2 : x);
+      if (shadow) { ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; }
+      chars.forEach((c, idx) => { ctx.fillText(c, cx, y); cx += widths[idx] + spacing; });
+      ctx.restore();
+    }
+
+    /* ---------- 6 wallpaper design artworks (drawn with Primary & Accent) ---------- */
+    function drawWallpaperDesign(design, isLight) {
+      const primary = state.bias, accent = state.fandom;
+      if (design === 'starry') drawStarryNight(primary, accent);
+      else if (design === 'holo') drawY2kHolo(primary, accent);
+      else if (design === 'clouds') drawPastelClouds(primary, accent);
+      else if (design === 'coquette') drawCoquetteGrid(primary, accent);
+      else if (design === 'editorial') drawMinimalEditorial(primary, accent);
+      else drawDreamyAura(primary, accent, isLight);
+    }
+
+    /* 1) ✨ Dreamy Aura — the original soft glowing aura orbs + subtle bokeh */
+    function drawDreamyAura(primary, accent, isLight) {
+      const g = ctx.createLinearGradient(0, 0, LS_W, LS_H);
+      g.addColorStop(0, primary);
+      g.addColorStop(1, accent);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, LS_W, LS_H);
+      // glow blobs
+      const b1 = ctx.createRadialGradient(LS_W * 0.16, LS_H * 0.18, 0, LS_W * 0.16, LS_H * 0.18, LS_W * 0.85);
+      b1.addColorStop(0, 'rgba(255,255,255,0.4)'); b1.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = b1; ctx.fillRect(0, 0, LS_W, LS_H);
+      const b2 = ctx.createRadialGradient(LS_W * 0.86, LS_H * 0.82, 0, LS_W * 0.86, LS_H * 0.82, LS_W * 0.9);
+      b2.addColorStop(0, 'rgba(10,5,30,0.35)'); b2.addColorStop(1, 'rgba(10,5,30,0)');
+      ctx.fillStyle = b2; ctx.fillRect(0, 0, LS_W, LS_H);
+      // light palettes stay bright pastel — deep ink text keeps everything crisp
+      const v = ctx.createLinearGradient(0, 0, 0, LS_H);
+      if (isLight) {
+        v.addColorStop(0, 'rgba(255,255,255,0.14)');
+        v.addColorStop(0.5, 'rgba(255,255,255,0.06)');
+        v.addColorStop(1, 'rgba(255,255,255,0.2)');
+      } else {
+        v.addColorStop(0, 'rgba(10,5,25,0.26)');
+        v.addColorStop(0.5, 'rgba(10,5,25,0.14)');
+        v.addColorStop(1, 'rgba(10,5,25,0.52)');
+      }
+      ctx.fillStyle = v; ctx.fillRect(0, 0, LS_W, LS_H);
+      // soft aura bokeh orbs in the fandom hues
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      [[0.2, 0.34, 0.34, accent, 0.24], [0.82, 0.22, 0.3, primary, 0.3], [0.78, 0.66, 0.36, accent, 0.2], [0.24, 0.8, 0.3, primary, 0.22]].forEach(([px, py, rad, col, a]) => {
+        const bo = ctx.createRadialGradient(px * LS_W, py * LS_H, 0, px * LS_W, py * LS_H, LS_W * rad);
+        bo.addColorStop(0, hexToRgba(col, a)); bo.addColorStop(0.55, hexToRgba(col, a * 0.45)); bo.addColorStop(1, hexToRgba(col, 0));
+        ctx.fillStyle = bo; ctx.fillRect(0, 0, LS_W, LS_H);
+      });
+      ctx.restore();
+      // subtle floating bokeh circles
+      ctx.save();
+      [[140, 420, 26, 0.2], [930, 640, 34, 0.16], [210, 860, 16, 0.2], [880, 1090, 22, 0.14], [120, 1510, 30, 0.16], [930, 1650, 20, 0.18]].forEach(([x, y, r, a]) => {
+        const bok = ctx.createRadialGradient(x, y, 0, x, y, r);
+        bok.addColorStop(0, 'rgba(255,255,255,' + a + ')'); bok.addColorStop(0.7, 'rgba(255,255,255,' + (a * 0.5) + ')'); bok.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = bok; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    /* 2) 🌌 Starry Night — deep gradient sky, 4-point stars, glowing crescent moon, constellations */
+    function drawStarryNight(primary, accent) {
+      const deep1 = mixColor('#030216', primary, 0.22);
+      const deep2 = mixColor('#090628', primary, 0.3);
+      const deep3 = mixColor('#0e082e', accent, 0.36);
+      const sky = ctx.createLinearGradient(0, 0, 0, LS_H);
+      sky.addColorStop(0, deep1); sky.addColorStop(0.5, deep2); sky.addColorStop(1, deep3);
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, LS_W, LS_H);
+
+      // Primary / Accent nebula glows
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      [[0.16, 0.2, 0.7, primary, 0.5], [0.86, 0.28, 0.55, accent, 0.34], [0.8, 0.78, 0.8, primary, 0.38], [0.14, 0.88, 0.62, accent, 0.34], [0.5, 0.56, 0.55, accent, 0.16]].forEach(([px, py, rad, col, a]) => {
+        const g = ctx.createRadialGradient(px * LS_W, py * LS_H, 0, px * LS_W, py * LS_H, LS_W * rad);
+        g.addColorStop(0, hexToRgba(col, a)); g.addColorStop(0.5, hexToRgba(col, a * 0.42)); g.addColorStop(1, hexToRgba(col, 0));
+        ctx.fillStyle = g; ctx.fillRect(0, 0, LS_W, LS_H);
+      });
+      ctx.restore();
+
+      const rand = seededRandom(20261219);
+      // tiny star dust
+      for (let i = 0; i < 190; i++) {
+        const x = rand() * LS_W, y = rand() * LS_H;
+        const r = 0.8 + rand() * 2.1;
+        const a = 0.22 + rand() * 0.62;
+        ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      // twinkling 4-point stars in white, Primary & Accent hues (kept clear of the text block)
+      let placed = 0, guard = 0;
+      while (placed < 26 && guard < 400) {
+        guard++;
+        const x = 40 + rand() * (LS_W - 80), y = 50 + rand() * (LS_H - 100);
+        if (x > 95 && x < 985 && ((y > 1000 && y < 1540) || (y > 220 && y < 320))) continue;
+        const s = 9 + rand() * 20;
+        const kind = placed % 3;
+        const col = kind === 0 ? mixColor(accent, '#ffffff', 0.4) : (kind === 1 ? mixColor(primary, '#ffffff', 0.5) : '#ffffff');
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, s * 2.8);
+        halo.addColorStop(0, hexToRgba(col, 0.42)); halo.addColorStop(1, hexToRgba(col, 0));
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, s * 2.8, 0, Math.PI * 2); ctx.fill();
+        drawSparkle(ctx, x, y, s, col, 0.95);
+        if (s > 17) drawSparkle(ctx, x, y, s * 0.32, '#ffffff', 0.95);
+        placed++;
+      }
+
+      // subtle constellations in Primary / Accent hues
+      function constellation(points, color) {
+        ctx.save();
+        ctx.strokeStyle = hexToRgba(color, 0.5);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        points.forEach(([px, py], i) => { const x = px * LS_W, y = py * LS_H; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+        points.forEach(([px, py], i) => {
+          const x = px * LS_W, y = py * LS_H;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, 28);
+          g.addColorStop(0, hexToRgba(color, 0.8)); g.addColorStop(1, hexToRgba(color, 0));
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 28, 0, Math.PI * 2); ctx.fill();
+          drawSparkle(ctx, x, y, i % 2 ? 10 : 15, '#ffffff', 0.95);
+        });
+        ctx.restore();
+      }
+      constellation([[0.07, 0.095], [0.15, 0.06], [0.24, 0.105], [0.33, 0.065], [0.42, 0.11], [0.51, 0.08]], mixColor(accent, '#ffffff', 0.35));
+      constellation([[0.72, 0.44], [0.82, 0.39], [0.9, 0.47], [0.83, 0.55], [0.72, 0.44]], mixColor(primary, '#ffffff', 0.45));
+      constellation([[0.08, 0.74], [0.16, 0.8], [0.24, 0.75], [0.3, 0.83]], mixColor(accent, '#ffffff', 0.4));
+      constellation([[0.78, 0.88], [0.86, 0.84], [0.93, 0.9], [0.88, 0.96]], mixColor(primary, '#ffffff', 0.4));
+
+      // glowing crescent moon (upper right)
+      const mx = LS_W * 0.79, my = LS_H * 0.125, R = 84;
+      const moonGlowCol = mixColor(accent, '#fff2c4', 0.55);
+      const moonHalo = ctx.createRadialGradient(mx, my, R * 0.3, mx, my, R * 4.2);
+      moonHalo.addColorStop(0, hexToRgba(moonGlowCol, 0.58));
+      moonHalo.addColorStop(0.45, hexToRgba(moonGlowCol, 0.2));
+      moonHalo.addColorStop(1, hexToRgba(moonGlowCol, 0));
+      ctx.fillStyle = moonHalo; ctx.beginPath(); ctx.arc(mx, my, R * 4.2, 0, Math.PI * 2); ctx.fill();
+      // crescent built on an offscreen canvas: full disc minus offset disc
+      const mc = document.createElement('canvas'); mc.width = 260; mc.height = 260;
+      const m = mc.getContext('2d');
+      m.fillStyle = '#ffffff';
+      m.beginPath(); m.arc(130, 130, R, 0, Math.PI * 2); m.fill();
+      m.globalCompositeOperation = 'destination-out';
+      m.beginPath(); m.arc(130 + R * 0.46, 130 - R * 0.1, R * 0.86, 0, Math.PI * 2); m.fill();
+      m.globalCompositeOperation = 'source-in';
+      const mg = m.createLinearGradient(40, 40, 220, 220);
+      mg.addColorStop(0, '#fffef4'); mg.addColorStop(0.55, mixColor(accent, '#fff7d6', 0.62)); mg.addColorStop(1, mixColor(primary, '#ffe9a8', 0.4));
+      m.fillStyle = mg; m.fillRect(0, 0, 260, 260);
+      ctx.save();
+      ctx.shadowColor = hexToRgba(moonGlowCol, 0.95); ctx.shadowBlur = 56;
+      ctx.drawImage(mc, mx - 130, my - 130);
+      ctx.restore();
+      // two tiny companion stars by the moon
+      drawSparkle(ctx, mx - R * 1.5, my + R * 0.8, 13, '#ffffff', 0.9);
+      drawSparkle(ctx, mx - R * 0.2, my + R * 1.75, 9, mixColor(accent, '#ffffff', 0.5), 0.9);
+    }
+
+    /* 3) 🪩 Y2K Holo — diagonal iridescent holo waves, pixel/Y2K stars, glossy chrome-tint highlights */
+    function drawY2kHolo(primary, accent) {
+      const hp = hexToHsl(primary), ha = hexToHsl(accent);
+      // pastel iridescent base
+      const base = ctx.createLinearGradient(0, 0, LS_W, LS_H);
+      base.addColorStop(0, mixColor(primary, '#ffffff', 0.66));
+      base.addColorStop(0.3, mixColor(accent, '#ffffff', 0.5));
+      base.addColorStop(0.55, mixColor(accent, '#d9f4ff', 0.62));
+      base.addColorStop(0.78, mixColor(primary, '#ffe3f8', 0.6));
+      base.addColorStop(1, mixColor(primary, '#ffffff', 0.55));
+      ctx.fillStyle = base; ctx.fillRect(0, 0, LS_W, LS_H);
+
+      function holoStops(h0, alpha) {
+        return [
+          [0, hslCss(h0, 95, 86, alpha)],
+          [0.16, hslCss(h0 + 40, 98, 82, alpha)],
+          [0.32, hslCss(h0 + 105, 96, 85, alpha)],
+          [0.5, hslCss(h0 + 165, 98, 86, alpha)],
+          [0.67, hslCss(h0 + 225, 96, 84, alpha)],
+          [0.84, hslCss(h0 + 295, 98, 84, alpha)],
+          [1, hslCss(h0, 95, 88, alpha)]
+        ];
+      }
+
+      // diagonal holo ribbons
+      ctx.save();
+      ctx.translate(LS_W / 2, LS_H / 2);
+      ctx.rotate(-Math.PI / 6);
+      function ribbon(y0, amp, wavelength, phase, thick, h0, alpha) {
+        const x0 = -1500, x1 = 1500, step = 30;
+        ctx.beginPath();
+        for (let x = x0; x <= x1; x += step) {
+          const y = y0 + Math.sin((x / wavelength) * Math.PI * 2 + phase) * amp;
+          if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let x = x1; x >= x0; x -= step) {
+          const t = (x - x0) / (x1 - x0);
+          const yy = y0 + Math.sin((x / wavelength) * Math.PI * 2 + phase) * amp + thick * (0.55 + 0.45 * Math.sin(t * Math.PI));
+          ctx.lineTo(x, yy);
+        }
+        ctx.closePath();
+        const g = ctx.createLinearGradient(x0, 0, x1, 0);
+        holoStops(h0, alpha).forEach(([o, c]) => g.addColorStop(o, c));
+        ctx.fillStyle = g; ctx.fill();
+        // crisp white specular edge along the top of each ribbon
+        ctx.beginPath();
+        for (let x = x0; x <= x1; x += step) {
+          const y = y0 + Math.sin((x / wavelength) * Math.PI * 2 + phase) * amp;
+          if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+      ribbon(-880, 110, 900, 0.4, 250, hp.h, 0.66);
+      ribbon(-590, 130, 760, 2.1, 200, ha.h, 0.62);
+      ribbon(-290, 100, 820, 4.0, 230, hp.h + 30, 0.58);
+      ribbon(30, 140, 940, 1.2, 210, ha.h + 20, 0.58);
+      ribbon(350, 120, 800, 3.2, 250, hp.h + 60, 0.62);
+      ribbon(650, 110, 880, 5.1, 240, ha.h, 0.6);
+      ribbon(940, 100, 840, 2.6, 220, hp.h, 0.55);
+      // glossy chrome-tint sheen streaks
+      function sheen(yy, hh) {
+        const g = ctx.createLinearGradient(-1500, 0, 1500, 0);
+        g.addColorStop(0, 'rgba(255,255,255,0)');
+        g.addColorStop(0.2, 'rgba(255,255,255,0.55)');
+        g.addColorStop(0.35, 'rgba(255,255,255,0.06)');
+        g.addColorStop(0.6, 'rgba(255,255,255,0.6)');
+        g.addColorStop(0.78, 'rgba(255,255,255,0.08)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(-1500, yy, 3000, hh);
+      }
+      sheen(-420, 46);
+      sheen(-60, 62);
+      sheen(300, 38);
+      ctx.restore();
+
+      // glossy chrome-tint orbs at the corners
+      function chromeOrb(x, y, r, tint) {
+        const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.24, mixColor(tint, '#ffffff', 0.35));
+        g.addColorStop(0.42, mixColor('#cbd5e1', tint, 0.28));
+        g.addColorStop(0.58, '#ffffff');
+        g.addColorStop(0.76, mixColor(tint, '#94a3b8', 0.4));
+        g.addColorStop(1, '#f8fafc');
+        ctx.save();
+        ctx.shadowColor = hexToRgba(tint, 0.45); ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.lineWidth = Math.max(2, r * 0.045); ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath(); ctx.arc(x, y, r - 1, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.4, r * 0.4, r * 0.18, -0.55, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill();
+        ctx.restore();
+      }
+      chromeOrb(150, 330, 104, primary);
+      chromeOrb(930, 470, 60, accent);
+      chromeOrb(910, 1630, 96, primary);
+      chromeOrb(165, 1590, 58, accent);
+
+      // crisp pixel / Y2K stars
+      function pixelStar(cx, cy, unit, color) {
+        const pattern = ['00100', '01110', '11111', '01110', '00100'];
+        ctx.save();
+        ctx.translate(cx - unit * 2.5, cy - unit * 2.5);
+        ctx.fillStyle = color;
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (pattern[r][c] === '1') ctx.fillRect(c * unit, r * unit, unit + 0.5, unit + 0.5);
+        ctx.restore();
+      }
+      function y2kStar(cx, cy, s, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, -s); ctx.quadraticCurveTo(s * 0.12, -s * 0.12, s, 0);
+        ctx.quadraticCurveTo(s * 0.12, s * 0.12, 0, s);
+        ctx.quadraticCurveTo(-s * 0.12, s * 0.12, -s, 0);
+        ctx.quadraticCurveTo(-s * 0.12, -s * 0.12, 0, -s);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      const pixelPositions = [
+        [110, 150, 7], [260, 240, 5], [420, 130, 6], [670, 190, 5], [960, 180, 7],
+        [90, 560, 5], [330, 520, 6], [1010, 640, 6], [80, 760, 6], [280, 880, 10],
+        [800, 820, 6], [1000, 900, 5], [70, 1130, 6], [1010, 1240, 7], [120, 1460, 8],
+        [960, 1440, 5], [230, 1690, 6], [790, 1700, 5], [560, 1780, 5], [470, 1680, 4]
+      ];
+      pixelPositions.forEach(([x, y, u], i) => {
+        const col = i % 3 === 0 ? hexToRgba(accent, 0.9) : (i % 3 === 1 ? 'rgba(255,255,255,0.95)' : hexToRgba(primary, 0.85));
+        pixelStar(x, y, u, col);
+      });
+      [[350, 300, 34], [890, 310, 26], [140, 900, 22], [970, 1090, 30], [330, 1740, 24], [930, 1730, 20], [700, 620, 18]].forEach(([x, y, s]) => {
+        y2kStar(x, y, s, 'rgba(255,255,255,0.95)');
+        ctx.save(); ctx.strokeStyle = hexToRgba(accent, 0.55); ctx.lineWidth = 2;
+        y2kStar(x, y, s, 'rgba(255,255,255,0)');
+        ctx.restore();
+      });
+    }
+
+    /* 4) ☁️ Pastel Clouds — layered dreamy pastel sky, fluffy soft-lit clouds & warm glow */
+    function drawPastelClouds(primary, accent) {
+      const skyTop = mixColor(mixColor('#b9e0ff', accent, 0.22), '#ffffff', 0.16);
+      const skyMid = mixColor(mixColor('#ffe2ef', primary, 0.32), '#fff8fb', 0.25);
+      const skyLow = mixColor(mixColor('#fff0d8', accent, 0.2), '#ffffff', 0.25);
+      const sky = ctx.createLinearGradient(0, 0, 0, LS_H);
+      sky.addColorStop(0, skyTop);
+      sky.addColorStop(0.45, mixColor(skyTop, skyMid, 0.7));
+      sky.addColorStop(0.75, skyMid);
+      sky.addColorStop(1, skyLow);
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, LS_W, LS_H);
+
+      // warm glow
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const warm = ctx.createRadialGradient(LS_W * 0.74, LS_H * 0.32, 0, LS_W * 0.74, LS_H * 0.32, LS_W * 0.62);
+      warm.addColorStop(0, 'rgba(255,243,204,0.92)');
+      warm.addColorStop(0.4, 'rgba(255,226,204,0.4)');
+      warm.addColorStop(1, 'rgba(255,226,204,0)');
+      ctx.fillStyle = warm; ctx.fillRect(0, 0, LS_W, LS_H);
+      ctx.restore();
+
+      function cloud(cx, cy, s, lit, shade, alpha) {
+        const puffs = [[-1.05, 0.10, 0.42], [-0.55, -0.16, 0.54], [0.02, -0.34, 0.64], [0.58, -0.12, 0.5], [1.06, 0.1, 0.4], [0.4, 0.2, 0.44], [-0.3, 0.22, 0.46]];
+        ctx.save();
+        ctx.globalAlpha = alpha == null ? 1 : alpha;
+        // shaded underside
+        ctx.fillStyle = shade;
+        puffs.forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(cx + dx * s, cy + dy * s + 0.13 * s, r * s, 0, Math.PI * 2); ctx.fill(); });
+        roundRectPath(ctx, cx - 1.44 * s, cy + 0.08 * s, 2.88 * s, 0.42 * s, 0.21 * s); ctx.fill();
+        // soft body
+        const g = ctx.createLinearGradient(0, cy - 0.95 * s, 0, cy + 0.5 * s);
+        g.addColorStop(0, lit);
+        g.addColorStop(1, mixColor(lit, shade, 0.62));
+        ctx.fillStyle = g;
+        puffs.forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(cx + dx * s, cy + dy * s, r * s, 0, Math.PI * 2); ctx.fill(); });
+        roundRectPath(ctx, cx - 1.42 * s, cy + 0.02 * s, 2.84 * s, 0.38 * s, 0.19 * s); ctx.fill();
+        // soft top light
+        const hg = ctx.createRadialGradient(cx - 0.1 * s, cy - 0.42 * s, 0, cx - 0.1 * s, cy - 0.42 * s, 0.6 * s);
+        hg.addColorStop(0, 'rgba(255,255,255,0.75)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.ellipse(cx - 0.1 * s, cy - 0.36 * s, 0.62 * s, 0.3 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      const lit = mixColor('#ffffff', primary, 0.06);
+      const shade = mixColor(mixColor(mixColor('#ffffff', primary, 0.3), '#bcd4ff', 0.4), '#9aa9d6', 0.35);
+      // distant small clouds
+      cloud(880, 190, 70, lit, shade, 0.72);
+      cloud(210, 610, 78, lit, shade, 0.6);
+      cloud(880, 790, 68, lit, shade, 0.55);
+      // main clouds framing the name block
+      cloud(180, 360, 140, lit, shade, 0.96);
+      cloud(800, 350, 96, lit, shade, 0.92);
+      cloud(110, 900, 110, lit, shade, 0.9);
+      cloud(965, 1040, 90, lit, shade, 0.78);
+      cloud(190, 1555, 150, lit, shade, 0.97);
+      cloud(860, 1540, 130, lit, shade, 0.95);
+      cloud(520, 1830, 190, lit, shade, 0.98);
+      cloud(330, 1000, 58, lit, shade, 0.45);
+
+      // dreamy white sparkles around the edges
+      const rand = seededRandom(4127);
+      for (let i = 0; i < 18; i++) {
+        const x = 60 + rand() * (LS_W - 120), y = 80 + rand() * (LS_H - 160);
+        if (x > 150 && x < 930 && y > 1000 && y < 1500) continue;
+        drawSparkle(ctx, x, y, 8 + rand() * 12, '#ffffff', 0.8);
+      }
+    }
+
+    /* 5) 🎀 Coquette Grid — soft pastel gingham texture + delicate bows & hearts border accents */
+    function drawCoquetteGrid(primary, accent) {
+      const paper = mixColor('#fff5f8', accent, 0.16);
+      ctx.fillStyle = paper; ctx.fillRect(0, 0, LS_W, LS_H);
+      const cell = 108;
+      const stripe = mixColor(primary, accent, 0.4);
+      ctx.save();
+      ctx.fillStyle = hexToRgba(stripe, 0.18);
+      for (let x = 0; x < LS_W; x += cell * 2) ctx.fillRect(x, 0, cell, LS_H);
+      for (let y = 0; y < LS_H; y += cell * 2) ctx.fillRect(0, y, LS_W, cell);
+      ctx.restore();
+      // fine crisp white grid lines
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let x = 0; x <= LS_W; x += cell) { ctx.moveTo(x, 0); ctx.lineTo(x, LS_H); }
+      for (let y = 0; y <= LS_H; y += cell) { ctx.moveTo(0, y); ctx.lineTo(LS_W, y); }
+      ctx.stroke();
+      ctx.restore();
+      // soft light wash to keep the gingham airy
+      const wash = ctx.createLinearGradient(0, 0, 0, LS_H);
+      wash.addColorStop(0, 'rgba(255,255,255,0.24)'); wash.addColorStop(0.5, 'rgba(255,255,255,0.36)'); wash.addColorStop(1, 'rgba(255,255,255,0.2)');
+      ctx.fillStyle = wash; ctx.fillRect(0, 0, LS_W, LS_H);
+
+      // lace border frame
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 10;
+      roundRectPath(ctx, 26, 26, LS_W - 52, LS_H - 52, 46); ctx.stroke();
+      ctx.strokeStyle = hexToRgba(primary, 0.5); ctx.lineWidth = 4;
+      ctx.setLineDash([16, 12]);
+      roundRectPath(ctx, 48, 48, LS_W - 96, LS_H - 96, 34); ctx.stroke();
+      ctx.restore();
+
+      // little hearts down both side borders
+      ctx.save();
+      const hcol = [accent, primary];
+      for (let i = 0; i < 8; i++) {
+        const y = 250 + i * 200;
+        [62, LS_W - 62].forEach((x, k) => {
+          heartPath(ctx, x, y, 13);
+          ctx.fillStyle = hexToRgba(hcol[(i + k) % 2], 0.72); ctx.fill();
+          ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.stroke();
+        });
+      }
+      ctx.restore();
+
+      // white lace panel behind the name block for crisp legibility
+      ctx.save();
+      ctx.shadowColor = hexToRgba(primary, 0.22); ctx.shadowBlur = 34; ctx.shadowOffsetY = 10;
+      roundRectPath(ctx, 84, 968, LS_W - 168, 570, 66);
+      ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.fill();
+      ctx.restore();
+      ctx.save();
+      roundRectPath(ctx, 104, 988, LS_W - 208, 530, 52);
+      ctx.strokeStyle = hexToRgba(accent, 0.72); ctx.lineWidth = 4;
+      ctx.setLineDash([14, 12]); ctx.stroke();
+      ctx.restore();
+
+      // satin ribbon bows
+      function drawBow(cx, cy, s, rot, c1, c2) {
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(rot || 0);
+        // ribbon tails
+        ctx.fillStyle = c2;
+        [-1, 1].forEach((d) => {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(d * s * 0.55, s * 0.75, d * s * 0.5, s * 1.45);
+          ctx.quadraticCurveTo(d * s * 0.32, s * 1.5, d * s * 0.26, s * 1.28);
+          ctx.quadraticCurveTo(d * s * 0.18, s * 0.8, 0, s * 0.25);
+          ctx.closePath(); ctx.fill();
+        });
+        // loops
+        [-1, 1].forEach((d) => {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(d * s * 0.55, -s * 0.75, d * s * 1.35, -s * 0.7, d * s * 1.25, -s * 0.05);
+          ctx.bezierCurveTo(d * s * 1.2, s * 0.5, d * s * 0.55, s * 0.55, 0, s * 0.12);
+          ctx.closePath();
+          const lg = ctx.createLinearGradient(0, -s * 0.6, 0, s * 0.5);
+          lg.addColorStop(0, mixColor(c1, '#ffffff', 0.35)); lg.addColorStop(1, c1);
+          ctx.fillStyle = lg; ctx.fill();
+          // satin sheen
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = Math.max(2, s * 0.05);
+          ctx.beginPath(); ctx.moveTo(d * s * 0.22, -s * 0.05); ctx.quadraticCurveTo(d * s * 0.62, -s * 0.42, d * s * 1.02, -s * 0.22); ctx.stroke();
+        });
+        // knot
+        roundRectPath(ctx, -s * 0.2, -s * 0.2, s * 0.4, s * 0.44, s * 0.16);
+        ctx.fillStyle = mixColor(c2, '#000000', 0.05); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = Math.max(1.5, s * 0.035); ctx.stroke();
+        ctx.restore();
+      }
+      const bowMain = mixColor(primary, '#ffffff', 0.1);
+      const bowDark = mixColor(primary, '#3b0a2a', 0.35);
+      const bowAcc = mixColor(accent, '#ffffff', 0.05);
+      const bowAccDark = mixColor(accent, '#3b0a2a', 0.3);
+      drawBow(540, 106, 62, 0, bowMain, bowDark);
+      drawBow(118, 150, 44, -0.28, bowAcc, bowAccDark);
+      drawBow(LS_W - 118, 150, 44, 0.28, bowAcc, bowAccDark);
+      drawBow(126, LS_H - 168, 50, -0.2, bowMain, bowDark);
+      drawBow(LS_W - 126, LS_H - 168, 50, 0.2, bowMain, bowDark);
+      drawBow(540, 968, 36, 0, bowAcc, bowAccDark);
+      drawBow(540, 1538, 36, 0, bowAcc, bowAccDark);
+    }
+
+    /* 6) 🖤 Minimal Editorial — high-fashion magazine frame, clean color blocks & hairline border */
+    function drawMinimalEditorial(primary, accent) {
+      const paper = mixColor('#f6f2ec', primary, 0.05);
+      ctx.fillStyle = paper; ctx.fillRect(0, 0, LS_W, LS_H);
+      const bx = 56, bw = LS_W - bx * 2;
+      // clean Primary color block (top)
+      const bg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      bg.addColorStop(0, primary);
+      bg.addColorStop(1, mixColor(primary, '#000000', 0.12));
+      ctx.fillStyle = bg;
+      ctx.fillRect(bx, 56, bw, 552);
+      // clean Accent block band under it
+      ctx.fillStyle = accent;
+      ctx.fillRect(bx, 608, bw, 40);
+      // small clean color blocks near the bottom
+      ctx.fillRect(bx, 1652, 168, 46);
+      ctx.fillStyle = primary;
+      ctx.fillRect(LS_W - bx - 168, 1652, 168, 46);
+      // small accent square in the field
+      ctx.fillStyle = accent;
+      ctx.fillRect(LS_W - bx - 128, 770, 128, 128);
+      ctx.fillRect(bx, 770, 46, 128);
+
+      // editorial micro masthead inside the block
+      const blockDark = hexLuminance(primary) <= 0.45;
+      const onBlock = blockDark ? 'rgba(255,255,255,0.86)' : 'rgba(26,20,36,0.78)';
+      drawTrackedText('THE BIAS ISSUE', bx + 36, 112, 'left', '600 22px ' + UI_FONT, onBlock, 8, false);
+      drawTrackedText('VOL. 01', bx + bw - 36, 112, 'right', '600 22px ' + UI_FONT, onBlock, 8, false);
+
+      // thin editorial hairline border (double rule) on the paper margin
+      ctx.save();
+      ctx.strokeStyle = 'rgba(26,20,36,0.55)'; ctx.lineWidth = 2.5;
+      ctx.strokeRect(30, 30, LS_W - 60, LS_H - 60);
+      ctx.strokeStyle = 'rgba(26,20,36,0.22)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(42, 42, LS_W - 84, LS_H - 84);
+      ctx.restore();
+    }
+
     function render() {
       ctx.clearRect(0, 0, LS_W, LS_H);
       const lightAvg = (hexLuminance(state.bias) + hexLuminance(state.fandom)) / 2;
-      const lift = Math.max(0, Math.min(1, (lightAvg - 0.36) / 0.32));
       const isLight = lightAvg > 0.52;
+      const design = state.design || 'aura';
 
       if (state.img) {
         drawCoverFull(state.img);
@@ -2962,31 +3661,29 @@
         t2.addColorStop(0, hexToRgba(state.fandom, 0.45 * dim + 0.08)); t2.addColorStop(1, hexToRgba(state.fandom, 0));
         ctx.fillStyle = t2; ctx.fillRect(0, 0, LS_W, LS_H);
       } else {
-        const g = ctx.createLinearGradient(0, 0, LS_W, LS_H);
-        g.addColorStop(0, state.bias);
-        g.addColorStop(1, state.fandom);
-        ctx.fillStyle = g; ctx.fillRect(0, 0, LS_W, LS_H);
-        // glow blobs
-        const b1 = ctx.createRadialGradient(LS_W * 0.16, LS_H * 0.18, 0, LS_W * 0.16, LS_H * 0.18, LS_W * 0.85);
-        b1.addColorStop(0, 'rgba(255,255,255,0.4)'); b1.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = b1; ctx.fillRect(0, 0, LS_W, LS_H);
-        const b2 = ctx.createRadialGradient(LS_W * 0.86, LS_H * 0.82, 0, LS_W * 0.86, LS_H * 0.82, LS_W * 0.9);
-        b2.addColorStop(0, 'rgba(10,5,30,0.35)'); b2.addColorStop(1, 'rgba(10,5,30,0)');
-        ctx.fillStyle = b2; ctx.fillRect(0, 0, LS_W, LS_H);
-        // light palettes stay bright pastel — deep ink text keeps everything crisp
-        const v = ctx.createLinearGradient(0, 0, 0, LS_H);
-        if (isLight) {
-          v.addColorStop(0, 'rgba(255,255,255,0.14)');
-          v.addColorStop(0.5, 'rgba(255,255,255,0.06)');
-          v.addColorStop(1, 'rgba(255,255,255,0.2)');
-        } else {
-          v.addColorStop(0, 'rgba(10,5,25,0.26)');
-          v.addColorStop(0.5, 'rgba(10,5,25,0.14)');
-          v.addColorStop(1, 'rgba(10,5,25,0.52)');
-        }
-        ctx.fillStyle = v; ctx.fillRect(0, 0, LS_W, LS_H);
+        drawWallpaperDesign(design, isLight);
       }
-      const lightMode = isLight && !state.img;
+      const lightMode = state.img ? false : (design === 'aura' ? isLight : design !== 'starry');
+
+      // contrast scrim behind the text block so it stays crisp on every design
+      if (!state.img) {
+        if (design === 'starry') {
+          const s1 = ctx.createRadialGradient(LS_W / 2, 1205, 40, LS_W / 2, 1205, 600);
+          s1.addColorStop(0, 'rgba(4,2,18,0.5)'); s1.addColorStop(0.62, 'rgba(4,2,18,0.26)'); s1.addColorStop(1, 'rgba(4,2,18,0)');
+          ctx.fillStyle = s1; ctx.fillRect(0, 560, LS_W, 1300);
+          const s2 = ctx.createRadialGradient(LS_W / 2, 270, 0, LS_W / 2, 270, 460);
+          s2.addColorStop(0, 'rgba(4,2,18,0.42)'); s2.addColorStop(1, 'rgba(4,2,18,0)');
+          ctx.fillStyle = s2; ctx.fillRect(0, 0, LS_W, 760);
+        } else if (design === 'holo' || design === 'clouds') {
+          const sc = ctx.createRadialGradient(LS_W / 2, 1200, 40, LS_W / 2, 1200, 560);
+          sc.addColorStop(0, 'rgba(255,255,255,0.62)'); sc.addColorStop(0.6, 'rgba(255,255,255,0.34)'); sc.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = sc; ctx.fillRect(0, 580, LS_W, 1250);
+        } else if (design === 'editorial') {
+          const sc = ctx.createRadialGradient(LS_W / 2, 1200, 40, LS_W / 2, 1200, 520);
+          sc.addColorStop(0, 'rgba(255,255,255,0.5)'); sc.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = sc; ctx.fillRect(0, 620, LS_W, 1100);
+        }
+      }
 
       // soft glow behind the name block
       const glow = ctx.createRadialGradient(LS_W / 2, 1180, 0, LS_W / 2, 1180, 500);
@@ -2997,7 +3694,7 @@
       }
       ctx.fillStyle = glow; ctx.fillRect(0, 520, LS_W, 1220);
 
-      drawDecor(lightMode);
+      if (state.img || design === 'aura') drawDecor(lightMode);
 
       const fst = fontStyle(state.fontId);
       const fam = fst.stack;
@@ -3009,9 +3706,17 @@
       const cLine = lightMode ? 'rgba(' + ink + ',0.42)' : 'rgba(255,255,255,0.55)';
       const cPhrase = lightMode ? 'rgba(43,31,68,0.96)' : 'rgba(255,255,255,0.97)';
       const cBrand = lightMode ? 'rgba(' + ink + ',0.5)' : 'rgba(255,255,255,0.5)';
+      // on the editorial design the top label sits inside the Primary color block
+      let labelColor = cLabel;
+      let labelShadow = !lightMode;
+      if (!state.img && design === 'editorial') {
+        const blockDark = hexLuminance(state.bias) <= 0.45;
+        labelColor = blockDark ? 'rgba(255,255,255,0.94)' : 'rgba(26,20,36,0.84)';
+        labelShadow = false;
+      }
 
       // top label
-      drawSpacedText('✦ FOR MY BIAS ✦', LS_W / 2, 270, '600 30px ' + UI_FONT, cLabel, 10, !lightMode);
+      drawSpacedText('✦ FOR MY BIAS ✦', LS_W / 2, 270, '600 30px ' + UI_FONT, labelColor, 10, labelShadow);
 
       // Hangul name
       const hangul = (state.hangul || '').trim() || '이름';
@@ -3127,6 +3832,19 @@
     biasInput.addEventListener('input', () => setColors(biasInput.value, state.fandom, true));
     fandomInput.addEventListener('input', () => setColors(state.bias, fandomInput.value, true));
 
+    // wallpaper design
+    let designBtns = [];
+    function setDesign(id, silent) {
+      state.design = LS_DESIGNS.some((d) => d.id === id) ? id : 'aura';
+      designBtns.forEach((b) => {
+        const on = b.dataset.design === state.design;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (!silent) render();
+    }
+    designBtns = buildDesignButtons($('#lsDesigns'), (d) => setDesign(d.id), state.design);
+
     // font style
     const lsFontBtns = buildFontButtons($('#lsFonts'), (f, btn) => {
       state.fontId = f.id;
@@ -3183,6 +3901,32 @@
         render();
         downloadCanvasPng(canvas, 'kpop-lockscreen-' + slug + '.png', 'Lockscreen PNG saved! Check your downloads ✨', 'Could not export PNG.');
       });
+    });
+
+    // reset everything back to defaults (wallpaper design → ✨ Dreamy Aura)
+    $('#lsReset').addEventListener('click', () => {
+      if (state.imgUrl) URL.revokeObjectURL(state.imgUrl);
+      state.enName = ''; state.hangul = ''; state.phraseIndex = 0; state.customPhrase = '';
+      state.bias = FANDOM_THEMES[0].primary; state.fandom = FANDOM_THEMES[0].accent;
+      state.fontId = 'jua'; state.design = 'aura';
+      state.img = null; state.imgUrl = ''; state.dim = 0.55;
+      nameInput.value = ''; hangulInput.value = ''; customInput.value = ''; fileInput.value = '';
+      dimInput.value = '55'; dimVal.textContent = '55%';
+      photoName.textContent = 'No photo — your gradient shows. Photos are processed 100% locally in your browser.';
+      photoRemove.hidden = true;
+      phraseBtns.forEach((b) => {
+        const on = b.dataset.lsPhrase === '0';
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      lsFontBtns.forEach((b) => {
+        const on = b.dataset.font === 'jua';
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      setDesign('aura', true);
+      setColors(state.bias, state.fandom, true);
+      showToast('Lockscreen reset to defaults ↺');
     });
 
     // initial

@@ -454,6 +454,17 @@ a { color: #ffc2e0; }
 .font-chip[data-font="black"] { font-family: "Black Han Sans", "Noto Sans KR", sans-serif; font-weight: 400; }
 .font-chip[data-font="batang"] { font-family: "Gowun Batang", "Noto Serif KR", serif; }
 
+/* Wallpaper design chips (lockscreen) */
+.design-row { gap: 7px; }
+.design-chip {
+  padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.035); color: var(--muted); font-size: 0.79rem; font-weight: 700;
+  line-height: 1.2; white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.design-chip:hover { border-color: var(--border-strong); color: var(--text); transform: translateY(-1px); }
+.design-chip.is-active { border-color: #ff8dc0; background: rgba(255, 95, 162, 0.15); color: #fff; box-shadow: 0 0 0 3px rgba(255, 95, 162, 0.12); }
+
 /* Theme chips (lockscreen + photocard accents) */
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .theme-chip {
