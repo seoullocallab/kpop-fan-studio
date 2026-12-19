@@ -1,0 +1,91 @@
+# ✨ K-Pop Fan Studio
+
+**3 free fan tools under one roof — 100% client-side, zero server, zero quota.**
+
+Live: https://seoullocallab.github.io/kpop-fan-studio/
+
+Photocard deco, Korean fan letters, concert LED signs and Hangul name lockscreens for K-Pop fans everywhere. No sign-up, no uploads, no ads.
+
+## The 3 tools
+
+### 📸 Photocard Deco — Online Top-Loader Studio
+- Upload any local photo (processed 100% in your browser with Canvas — it never leaves your device).
+- 5 frames: **Holographic**, **Y2K Chrome**, **Pastel Sparkle**, **Birthday Cafe**, **Polaroid**.
+- **6 preset backgrounds** (no photo needed): **Dreamy Aurora**, **Starry Night**, **Pastel Checkered**, **Y2K Sunset**, **Soft Clouds**, **Minimal Bias Color** (built from your Primary & Accent colors). An uploaded photo renders on top — use **Use Preset Background** / **Use My Photo** to switch back and forth.
+- Cute hand-drawn Canvas stickers: **Heart, Star, Ribbon, Crown, Sparkles, Wings** — tap to add, drag to move, shuffle to rearrange.
+- Hangul fan phrases: 오늘도 내 최애 · 빛나는 너 · 사랑해 · 생일 축하해 · 평생 응원해.
+- 5 font styles (Noto Sans, Jua, Nanum Pen Script, Black Han Sans, Gowun Batang), zoom + drag-to-pan, 1-click **Download PNG** (880 × 1360).
+
+### 💌 Korean Fan Letter & Concert LED Board
+- **Fan Letter Generator**: pick occasion (Comeback, Birthday, Concert, Daily Support, Thank You) + tone (Sweet, Respectful, Playful) + bias nickname → 3 natural Korean messages ready for Weverse/Bubble, each with romanization and English meaning, plus **Copy Korean** / **Copy all**.
+- Korean particles (이/가, 은/는, 을/를, 아/야) adapt automatically to the nickname's final syllable.
+- **Concert LED Sign Mode**: custom text or preset cheering phrases, **quick-insert symbol buttons** (`❤️ ♥ ♡ ★ ☆ ⭐ ✨ 👑 🎀 🔥 🫶 💜 🩷 ⚡`) right under the sign text input, **Primary & Accent** neon color pickers plus a **Symbol / Heart color** picker (default vivid red `#FF2E54`; Red, Pink, Purple, Gold, White + custom) so `❤️ ♥ ♡ ★ ☆` pop vividly while emoji such as `⭐ ✨` keep their full colors, crisp neon text with finer LED dot-matrix, background colors, Glow / Pulse / Scroll toggles, 5 font styles, and **Fullscreen LED Mode** for concerts (portrait or landscape).
+
+### ✨ Bias Color & Hangul Name Lockscreen
+- Type an English name → smart client-side Hangul transliteration (editable), choose a Hangul vibe phrase, pick a fandom-inspired color duo, and get a live 9:16 lockscreen preview → **Download Lockscreen PNG** (1080 × 1920).
+- **12 curated fandom-inspired palettes** (no trademarked names): Bora Violet, Pink & Noir, Rose & Serenity, Neo Mint, Sapphire Blue, Ruby Red, Coral Sunset, Pastel Lilac, Emerald Glow, Midnight Silver, Warm Peach, Starlight Gold — plus **Primary & Accent** custom color pickers.
+- Optional **local background photo** (processed 100% locally) with an adjustable dimming overlay + color tint so your Hangul name stays crisp.
+- 5 font styles.
+
+## Privacy
+
+- **100% Private: Your photos stay on your device and are never uploaded.** All photo and Canvas processing happens in your browser.
+- The only external resource is the Google Fonts stylesheet for the font style selector; fonts fall back to system fonts when offline.
+
+## Customize
+
+Edit [`config.js`](config.js):
+
+```js
+window.KPOP_FAN_STUDIO_CONFIG = {
+  kofiUrl: "", // e.g. "https://ko-fi.com/yourname" — opens your Ko-fi page
+  goalLabel: "Keep K-Pop Fan Studio 100% Free & Ad-Free"
+};
+```
+
+- The **☕ Support on Ko-fi** buttons appear in the header and below every tool result.
+- When `kofiUrl` is empty, clicking opens a friendly "coming soon" modal with the contact email `koreansumilim@gmail.com`.
+
+## Run locally
+
+No build step — just serve the folder:
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Opening `index.html` directly also works, though serving over `http://localhost` is recommended for clipboard features.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | App shell, all 3 tool panels, Ko-fi modal, LED fullscreen overlay |
+| `styles.css` | Full responsive dark/pastel design system |
+| `app.js` | All logic: Canvas rendering, transliteration, fan letter templates, LED animations, fonts |
+| `config.js` | Ko-fi URL + goal label |
+| `.nojekyll` | GitHub Pages: skip Jekyll processing |
+
+## Deploy (GitHub Pages)
+
+This folder is already deployed at https://seoullocallab.github.io/kpop-fan-studio/ (branch `main`, root). To publish a copy, push the folder to a GitHub repository and set **Settings → Pages → Deploy from a branch → `main` / `(root)`**.
+
+## Promo & branding assets
+
+| File | Purpose |
+| --- | --- |
+| `PROMO_COPY.md` | Ready-to-copy English promo templates for X (Twitter) and TikTok + hashtag sets + alt text |
+| `branding/seoul_local_lab_avatar.png` | Seoul Local Lab avatar (800×800) — uploaded to Ko-fi |
+| `branding/seoul_local_lab_cover.png` | Seoul Local Lab Ko-fi cover banner (1200×400) — uploaded to Ko-fi |
+| `promo/idol_character.png` | Fictional illustrated idol character (original, no real celebrity) |
+| `promo/pin_01_photocard_deco.png` | Pinterest pin 1000×1500 — Photocard Deco showcase |
+| `promo/pin_02_led_lockscreen.png` | Pinterest pin 1000×1500 — Concert LED + Hangul Lockscreen showcase |
+| `branding/make_branding.py` · `promo/make_promo_pins.py` | Pillow scripts that build the branding and pins |
+
+Live Ko-fi support page: https://ko-fi.com/seoullocallab · Pinterest pins: https://www.pinterest.com/pin/249386898112841185/ and https://www.pinterest.com/pin/249386898112841220/ (`Seoul Travel & K-Pop Guide` board).
+
+## Credits & disclaimer
+
+- Fonts: Noto Sans KR, Jua, Nanum Pen Script, Black Han Sans, Gowun Batang via Google Fonts (SIL Open Font License).
+- Made with love for every fandom. Not affiliated with any artist or entertainment company. No real idol names, logos or photos are included.
