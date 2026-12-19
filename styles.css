@@ -378,12 +378,6 @@ a { color: #ffc2e0; }
   font-size: 1.15rem; line-height: 1;
 }
 .led-symbol:active { transform: scale(0.94); }
-.led-symbol[data-symbol="♥"] {
-  color: #05020f;
-  -webkit-text-stroke: 1.5px #ff5fa2;
-  text-shadow: 0 0 6px rgba(255, 95, 162, 0.55);
-}
-.led-symbol[data-symbol="🖤"] { filter: drop-shadow(0 0 4px rgba(255, 95, 162, 0.8)); }
 .led-preset-grid { margin-top: 8px; }
 .choice-chip {
   padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--border);
