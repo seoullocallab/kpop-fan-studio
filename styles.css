@@ -302,6 +302,18 @@ a { color: #ffc2e0; }
 .shape-chip { display: inline-flex; align-items: center; gap: 5px; }
 .shape-chip span[aria-hidden="true"] { font-size: 0.95em; line-height: 1; }
 .shape-tip { margin-top: 8px; color: #cfe5ff; }
+.shape-move-panel { margin-top: 11px; display: flex; flex-direction: column; gap: 11px; }
+.seg-toggle {
+  display: flex; gap: 4px; padding: 4px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); border-radius: 999px;
+}
+.seg-btn {
+  flex: 1; border: none; border-radius: 999px; background: transparent;
+  color: var(--muted); font-weight: 700; font-size: 0.78rem; padding: 8px 10px;
+  white-space: nowrap; transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn.is-active { color: #170a2a; background: var(--grad); box-shadow: 0 8px 18px -10px rgba(255, 95, 162, 0.85); }
 .bg-select { margin-top: 12px; }
 .bg-select .field-label { margin: 0 0 7px; }
 .bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
@@ -478,6 +490,7 @@ a { color: #ffc2e0; }
 }
 .canvas-shell-photocard canvas { width: 100%; height: auto; cursor: grab; touch-action: none; }
 .canvas-shell-photocard canvas.is-dragging { cursor: grabbing; }
+.canvas-shell-photocard canvas.is-shape-move { cursor: move; }
 
 .phone-frame {
   width: 100%; max-width: 300px; padding: 9px; border-radius: 38px;
@@ -637,21 +650,34 @@ a { color: #ffc2e0; }
 }
 
 /* Fullscreen LED overlay */
-.led-fullscreen { position: fixed; inset: 0; z-index: 1000; background: #000; }
+.led-fullscreen { position: fixed; inset: 0; z-index: 1000; background: #000; overflow: hidden; }
 .led-fullscreen .led-board-fs {
   position: absolute; inset: 0; width: 100%; height: 100%; min-height: 100%;
   border: none; border-radius: 0; box-shadow: none;
 }
+/* Rotated “landscape” sign for phones with rotation lock on: the whole board turns 90° and fills the screen */
+.led-fullscreen.is-rotated .led-board-fs {
+  inset: auto; top: 50%; left: 50%;
+  width: 100vh; height: 100vw;
+  width: 100dvh; height: 100dvw;
+  min-height: 0;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
 .led-board-fs .led-viewport { height: 100%; }
-.led-fs-exit {
+.led-fs-controls {
   position: fixed; top: 14px; right: 14px; z-index: 1002;
+  display: flex; align-items: center; gap: 8px;
+}
+.led-fs-exit, .led-fs-rotate {
   border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px;
   background: rgba(0, 0, 0, 0.55); color: rgba(255, 255, 255, 0.85);
-  padding: 9px 16px; font-size: 0.82rem; font-weight: 700;
+  padding: 9px 16px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  opacity: 0.72; transition: opacity 0.15s ease;
+  opacity: 0.72; transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.led-fs-exit:hover { opacity: 1; }
+.led-fs-exit:hover, .led-fs-rotate:hover { opacity: 1; }
+.led-fs-rotate[aria-pressed="true"] { opacity: 1; border-color: rgba(255, 95, 162, 0.85); color: #fff; background: rgba(60, 10, 40, 0.72); }
 .led-fs-hint {
   position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 1001;
   margin: 0; text-align: center; font-size: 0.72rem; color: rgba(255, 255, 255, 0.42);

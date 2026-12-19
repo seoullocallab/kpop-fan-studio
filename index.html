@@ -111,7 +111,18 @@
                   <button type="button" class="choice-chip shape-chip" data-shape="circle" aria-pressed="false"><span aria-hidden="true">●</span> Circle</button>
                   <button type="button" class="choice-chip shape-chip" data-shape="heart" aria-pressed="false"><span aria-hidden="true">♥</span> Heart</button>
                 </div>
-                <p class="hint shape-tip">💡 Tip: Transparent PNGs (like iPhone subject cutouts) work automatically too!</p>
+                <div class="shape-move-panel" id="pcShapePanel" hidden>
+                  <div class="seg-toggle" id="pcShapeMode" role="group" aria-label="Drag mode on the card">
+                    <button type="button" class="seg-btn is-active" data-mode="photo" aria-pressed="true">✋ Move photo</button>
+                    <button type="button" class="seg-btn" data-mode="shape" aria-pressed="false">✥ Move shape</button>
+                  </div>
+                  <label class="range-row" for="pcShapeSize">
+                    <span>Shape size</span>
+                    <input type="range" id="pcShapeSize" min="50" max="115" value="88">
+                    <span class="range-val" id="pcShapeSizeVal">88%</span>
+                  </label>
+                </div>
+                <p class="hint shape-tip">💡 Tip: Transparent PNGs (like iPhone subject cutouts) work automatically too! Rounded, Circle and Heart float on your background — pick “Move shape” to drag the cutout and slide “Shape size” to resize it.</p>
               </div>
               <div class="bg-select">
                 <p class="field-label">Background mode · preset backgrounds</p>
@@ -123,7 +134,7 @@
                   <button type="button" class="bg-option" data-bg="clouds" aria-pressed="false"><span class="bg-swatch bg-clouds" aria-hidden="true"></span><span>Soft Clouds</span></button>
                   <button type="button" class="bg-option" data-bg="bias" aria-pressed="false"><span class="bg-swatch bg-bias" id="pcBgBiasSwatch" aria-hidden="true"></span><span>Minimal Bias Color</span></button>
                 </div>
-                <p class="hint" id="pcBgHint">No photo? Pick a preset background. A photo you upload renders on top — switch back with “Use Preset Background”.</p>
+                <p class="hint" id="pcBgHint">No photo? Pick a preset background. Picking a background keeps your photo on top.</p>
               </div>
               <div class="privacy-note">🔒 100% Private: Your photos stay on your device and are never uploaded.</div>
             </div>
@@ -399,7 +410,7 @@
                   <label class="switch-row" for="ledScroll"><span>➡️ Scroll</span><input type="checkbox" id="ledScroll"><span class="switch" aria-hidden="true"></span></label>
                 </div>
                 <button type="button" class="btn btn-primary btn-lg btn-block" id="ledFullscreenBtn">⛶ Fullscreen LED Mode</button>
-                <p class="hint">At the concert: open fullscreen and turn your phone sideways for the biggest sign.</p>
+                <p class="hint">At the concert: open fullscreen and turn your phone sideways for the biggest sign — or tap “🔄 Landscape” inside fullscreen if rotation lock is on.</p>
               </div>
             </div>
 
@@ -539,8 +550,11 @@
       <div class="led-viewport"><div class="led-text" id="ledFsText">사랑해</div></div>
       <div class="led-scan" aria-hidden="true"></div>
     </div>
-    <button type="button" id="ledFsExit" class="led-fs-exit">✕ Exit</button>
-    <p class="led-fs-hint">Rotate your phone sideways for a bigger sign · Press Esc to exit</p>
+    <div class="led-fs-controls">
+      <button type="button" id="ledFsRotate" class="led-fs-rotate" aria-label="Rotate the LED sign 90 degrees to landscape" aria-pressed="false">🔄 Landscape</button>
+      <button type="button" id="ledFsExit" class="led-fs-exit">✕ Exit</button>
+    </div>
+    <p class="led-fs-hint">Rotate your phone sideways for a bigger sign — or tap 🔄 Landscape · Press Esc to exit</p>
   </div>
 
   <!-- ===================== KO-FI MODAL ===================== -->

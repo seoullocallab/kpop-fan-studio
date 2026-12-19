@@ -441,6 +441,7 @@
       zoom: 1, panX: 0, panY: 0,
       frame: 'holographic',
       photoShape: 'rect',
+      shapeX: 0.5, shapeY: 0.5, shapeSize: 88, shapeMode: 'photo',
       bgPreset: 'aurora', photoActive: false,
       stickers: {},
       pos: {},
@@ -459,25 +460,26 @@
       return hexLuminance(state.accent) < 0.34 ? state.primary : state.accent;
     }
 
-    // photo shape box (Rectangle = full frame; Rounded / Circle / Heart live inside the frame)
+    // photo shape box — Rectangle fills the whole inner photo area edge-to-edge;
+    // Rounded / Circle / Heart are movable, resizable cutouts floating over the preset background.
     function shapeBox(r) {
       const shape = state.photoShape || 'rect';
       if (shape === 'rect') return { x: r.x, y: r.y, w: r.w, h: r.h };
-      const pad = Math.round(r.w * 0.035);
+      const size = Math.max(0.5, Math.min(1.15, (state.shapeSize || 88) / 100));
+      const cx = r.x + r.w * state.shapeX;
+      const cy = r.y + r.h * state.shapeY;
       if (shape === 'rounded') {
-        return { x: r.x + pad, y: r.y + pad, w: r.w - pad * 2, h: r.h - pad * 2, radius: Math.round(r.w * 0.065) };
+        const w = r.w * size, h = r.h * size;
+        return { x: cx - w / 2, y: cy - h / 2, w: w, h: h, radius: Math.round(w * 0.085), cx: cx, cy: cy };
       }
-      const side = Math.min(r.w, r.h) - pad * 2;
+      const side = r.w * size;
       if (shape === 'circle') {
-        return { x: r.x + (r.w - side) / 2, y: r.y + (r.h - side) / 2, w: side, h: side, radius: side / 2 };
+        return { x: cx - side / 2, y: cy - side / 2, w: side, h: side, radius: side / 2, cx: cx, cy: cy };
       }
-      // heart — bounding box sized to the heartPath shape (width ≈ 2.2s, height ≈ 1.75s)
-      const hs = side / 2.24;
-      const hw = hs * 2.24;
-      const hh = hs * 1.7;
-      const cx = r.x + r.w / 2;
-      const cy = r.y + (r.h - hh) / 2 + hs * 0.2;
-      return { x: cx - hw / 2, y: cy - hs * 0.72, w: hw, h: hh, cx: cx, cy: cy, hs: hs };
+      // heart — drawn around the heartPath anchor; its visual box is ≈1.64s wide × 1.42s tall around (cx, cy)
+      const hs = side / 1.64;
+      const hh = hs * 1.42;
+      return { x: cx - side / 2, y: cy - hh / 2, w: side, h: hh, cx: cx, cy: cy - hs * 0.25, hs: hs };
     }
 
     function photoShapePath(b) {
@@ -831,21 +833,25 @@
         const dx = b.x + (b.w - dw) / 2 + state.panX;
         const dy = b.y + (b.h - dh) / 2 + state.panY;
         if (shape === 'rect') {
+          // Rectangle: the photo fills the whole inner photo area edge-to-edge — no inset box.
           ctx.fillStyle = '#17102c';
           ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.save();
+          ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
           ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.restore();
           return;
         }
         // Shaped cutout: the selected preset background stays visible around the photo.
         drawPresetBackground(r);
-        // soft shadow under the cutout edge
+        // soft drop shadow only — no rim or outline stroke around the cutout
         ctx.save();
-        ctx.shadowColor = 'rgba(15, 8, 34, 0.45)';
-        ctx.shadowBlur = 26;
-        ctx.shadowOffsetY = 10;
+        ctx.shadowColor = 'rgba(10, 6, 28, 0.42)';
+        ctx.shadowBlur = 30;
+        ctx.shadowOffsetY = 12;
         photoShapePath(b);
-        ctx.strokeStyle = 'rgba(20, 10, 40, 0.6)';
-        ctx.lineWidth = 10;
+        ctx.strokeStyle = 'rgba(20, 10, 40, 0.38)';
+        ctx.lineWidth = 6;
         ctx.lineJoin = 'round';
         ctx.stroke();
         ctx.restore();
@@ -854,18 +860,6 @@
         photoShapePath(b);
         ctx.clip();
         ctx.drawImage(img, dx, dy, dw, dh);
-        ctx.restore();
-        // crisp white rim + fandom accent ring
-        ctx.save();
-        photoShapePath(b);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
-        ctx.lineWidth = 8;
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-        photoShapePath(b);
-        ctx.strokeStyle = hexToRgba(accentSpark(), 0.95);
-        ctx.lineWidth = 3;
-        ctx.stroke();
         ctx.restore();
       } else {
         drawPresetBackground(r);
@@ -1547,15 +1541,15 @@
         usePresetBtn.setAttribute('aria-pressed', state.photoActive ? 'false' : 'true');
       }
       if (bgHint) {
-        if (state.img && state.photoActive) bgHint.textContent = 'Your photo renders on top of the preset background. Click “Use Preset Background” to switch back.';
-        else if (state.img) bgHint.textContent = 'Showing preset background — click “Use My Photo” to bring your photo back, or pick another preset.';
-        else bgHint.textContent = 'No photo? Pick a preset background. A photo you upload renders on top — switch back with “Use Preset Background”.';
+        if (state.img && state.photoActive) bgHint.textContent = 'Picking a background keeps your photo on top. Click “Use Preset Background” if you want the background only.';
+        else if (state.img) bgHint.textContent = 'Showing the preset background only — click “Use My Photo” to bring your photo back on top.';
+        else bgHint.textContent = 'No photo? Pick a preset background. Picking a background keeps your photo on top.';
       }
     }
     bgBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.bgPreset = btn.dataset.bg;
-        if (state.img) state.photoActive = false;
+        // keep the uploaded photo on top — picking a background only changes what is behind it
         syncBgUI();
         render();
       });
@@ -1615,14 +1609,28 @@
       });
     });
 
-    // photo shape selection (Rectangle / Rounded / Circle / Heart)
+    // photo shape selection (Rectangle / Rounded / Circle / Heart) + cutout move mode & size
     const shapeBtns = $$('#pcShapes .shape-chip');
+    const shapePanel = $('#pcShapePanel');
+    const shapeModeBtns = $$('#pcShapeMode .seg-btn');
+    const shapeSizeInput = $('#pcShapeSize');
+    const shapeSizeVal = $('#pcShapeSizeVal');
     function syncShapeUI() {
       shapeBtns.forEach((b) => {
         const on = b.dataset.shape === state.photoShape;
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      const isCutout = state.photoShape !== 'rect';
+      if (shapePanel) shapePanel.hidden = !isCutout;
+      if (shapeSizeInput) shapeSizeInput.value = String(state.shapeSize);
+      if (shapeSizeVal) shapeSizeVal.textContent = state.shapeSize + '%';
+      shapeModeBtns.forEach((b) => {
+        const on = b.dataset.mode === state.shapeMode;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      canvas.classList.toggle('is-shape-move', isCutout && state.shapeMode === 'shape');
     }
     shapeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1631,6 +1639,19 @@
         clampPan();
         render();
       });
+    });
+    shapeModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.shapeMode = btn.dataset.mode === 'shape' ? 'shape' : 'photo';
+        syncShapeUI();
+        showToast(state.shapeMode === 'shape' ? 'Drag on the card to move the shape cutout ✥' : 'Drag on the card to reposition your photo inside the shape ✋');
+      });
+    });
+    if (shapeSizeInput) shapeSizeInput.addEventListener('input', () => {
+      state.shapeSize = Math.max(50, Math.min(115, Number(shapeSizeInput.value) || 88));
+      if (shapeSizeVal) shapeSizeVal.textContent = state.shapeSize + '%';
+      clampPan();
+      render();
     });
 
     // sticker toggles
@@ -1712,7 +1733,7 @@
     }, state.fontId);
     fontRerenders.push(render);
 
-    // pointer interactions: drag stickers · drag photo to pan
+    // pointer interactions: drag stickers · drag the shape cutout (Move shape) · drag photo to pan
     let drag = null;
     function canvasPoint(e) {
       const rect = canvas.getBoundingClientRect();
@@ -1737,7 +1758,11 @@
         }
       }
       if (state.img) {
-        drag = { kind: 'pan', sx: p.x, sy: p.y, px: state.panX, py: state.panY };
+        if (state.photoShape !== 'rect' && state.shapeMode === 'shape') {
+          drag = { kind: 'shape', sx: p.x, sy: p.y, cx: state.shapeX, cy: state.shapeY };
+        } else {
+          drag = { kind: 'pan', sx: p.x, sy: p.y, px: state.panX, py: state.panY };
+        }
         canvas.classList.add('is-dragging');
         canvas.setPointerCapture(e.pointerId);
         e.preventDefault();
@@ -1750,6 +1775,11 @@
         const sp = state.pos[drag.type];
         sp.x = Math.max(0.06, Math.min(0.94, (p.x - drag.dx) / PC_W));
         sp.y = Math.max(0.06, Math.min(0.94, (p.y - drag.dy) / PC_H));
+      } else if (drag.kind === 'shape') {
+        const r = PC_FRAMES[state.frame].rect;
+        state.shapeX = Math.max(0, Math.min(1, drag.cx + (p.x - drag.sx) / r.w));
+        state.shapeY = Math.max(0, Math.min(1, drag.cy + (p.y - drag.sy) / r.h));
+        clampPan();
       } else if (drag.kind === 'pan') {
         state.panX = drag.px + (p.x - drag.sx);
         state.panY = drag.py + (p.y - drag.sy);
@@ -1777,6 +1807,7 @@
       state.frame = 'holographic';
       state.phrase = null;
       state.photoShape = 'rect';
+      state.shapeX = 0.5; state.shapeY = 0.5; state.shapeSize = 88; state.shapeMode = 'photo';
       PC_STICKER_ORDER.forEach((t) => {
         state.stickers[t] = false;
         state.pos[t] = Object.assign({}, PC_STICKER_DEFAULT[t]);
@@ -1804,6 +1835,7 @@
 
     setPcAccent(state.primary, state.accent, true);
     syncBgUI();
+    syncShapeUI();
   }
 
   /* =====================================================
@@ -2168,6 +2200,7 @@
     const fsOverlay = $('#ledFullscreen');
     const fsBoard = $('#ledFsBoard');
     const fsText = $('#ledFsText');
+    const fsRotateBtn = $('#ledFsRotate');
     const textInput = $('#ledText');
 
     const state = { text: '사랑해', color: '#ff5fa2', accent: '#c084fc', sym: '#ff2e54', bg: '#05020f', glow: true, pulse: false, scroll: false, fontId: 'black' };
@@ -2413,10 +2446,33 @@
     $('#ledScroll').addEventListener('change', (e) => { state.scroll = e.target.checked; apply(); });
 
     // fullscreen
+    let fsRotated = false;
+    function syncFsRotateUI() {
+      fsOverlay.classList.toggle('is-rotated', fsRotated);
+      if (fsRotateBtn) {
+        fsRotateBtn.textContent = fsRotated ? '🔄 Portrait' : '🔄 Landscape';
+        fsRotateBtn.setAttribute('aria-pressed', fsRotated ? 'true' : 'false');
+        fsRotateBtn.setAttribute('aria-label', fsRotated ? 'Rotate the LED sign back to portrait' : 'Rotate the LED sign 90 degrees to landscape');
+      }
+      const hint = fsOverlay.querySelector('.led-fs-hint');
+      if (hint) hint.textContent = fsRotated
+        ? 'Rotated 90° to landscape — tap “🔄 Portrait” to turn it back · Press Esc to exit'
+        : 'Rotate your phone sideways — or tap “🔄 Landscape” if rotation lock is on · Press Esc to exit';
+    }
+    function toggleFsRotate() {
+      if (fsOverlay.hidden) return;
+      fsRotated = !fsRotated;
+      syncFsRotateUI();
+      // the board’s un-rotated box (100dvh × 100dvw) is now the wide sign — re-fit the text to it
+      layout();
+      requestAnimationFrame(() => { layout(); });
+    }
     function onFsChange() {
       if (!document.fullscreenElement && !fsOverlay.hidden) closeFullscreen();
     }
     function openFullscreen() {
+      fsRotated = false;
+      syncFsRotateUI();
       fsOverlay.hidden = false;
       document.body.classList.add('led-fs-open');
       apply();
@@ -2431,6 +2487,8 @@
     }
     function closeFullscreen() {
       if (fsOverlay.hidden) return;
+      fsRotated = false;
+      syncFsRotateUI();
       fsOverlay.hidden = true;
       document.body.classList.remove('led-fs-open');
       document.removeEventListener('fullscreenchange', onFsChange);
@@ -2443,6 +2501,7 @@
     }
     $('#ledFullscreenBtn').addEventListener('click', openFullscreen);
     $('#ledFsExit').addEventListener('click', closeFullscreen);
+    if (fsRotateBtn) fsRotateBtn.addEventListener('click', toggleFsRotate);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !fsOverlay.hidden) closeFullscreen();
     });
