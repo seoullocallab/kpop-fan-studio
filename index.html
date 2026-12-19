@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="K-Pop Fan Studio — free fan tools: photocard deco, Korean fan letters, concert LED signs and Hangul name lockscreens. 100% private: your photos never leave your device.">
+  <meta name="theme-color" content="#0e0a1f">
+  <title>K-Pop Fan Studio — Free Photocard, Korean Fan Letter &amp; LED Sign Tools</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to tools</a>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="K-Pop Fan Studio — back to top">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-text">K-Pop <em>Fan Studio</em></span>
+      </a>
+      <div class="header-actions">
+        <span class="privacy-pill" title="Your photos are processed entirely in your browser and never uploaded.">🔒 100% Private</span>
+        <button type="button" class="btn btn-kofi btn-sm" data-kofi-trigger>☕ Support on Ko-fi</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===================== HERO ===================== -->
+    <section class="hero">
+      <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <p class="eyebrow">✦ FREE FAN TOOLS FOR EVERY FANDOM ✦</p>
+        <h1>Make your love <span class="grad-text">shine</span>.</h1>
+        <p class="hero-sub">Photocard deco, Korean fan letters, concert LED signs &amp; Hangul lockscreens — all in one place. No sign-up, no uploads, <strong>100% free</strong>.</p>
+        <div class="hero-badges">
+          <span class="badge badge-privacy">🔒 100% Private: Your photos stay on your device and are never uploaded.</span>
+          <span class="badge">⚡ No sign-up</span>
+          <span class="badge">♾️ Unlimited &amp; free</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TABS ===================== -->
+    <nav class="tabbar-wrap" aria-label="Fan tools">
+      <div class="wrap">
+        <div class="tabbar" role="tablist" aria-label="K-Pop Fan Studio tools">
+          <button type="button" class="tab is-active" id="tab-photocard" role="tab" aria-selected="true" aria-controls="panel-photocard" data-tab="photocard" tabindex="0">
+            <span class="tab-ico" aria-hidden="true">📸</span><span class="tab-label">Photocard Deco</span>
+          </button>
+          <button type="button" class="tab" id="tab-letter" role="tab" aria-selected="false" aria-controls="panel-letter" data-tab="letter" tabindex="-1">
+            <span class="tab-ico" aria-hidden="true">💌</span><span class="tab-label">Fan Letter &amp; LED</span>
+          </button>
+          <button type="button" class="tab" id="tab-lockscreen" role="tab" aria-selected="false" aria-controls="panel-lockscreen" data-tab="lockscreen" tabindex="-1">
+            <span class="tab-ico" aria-hidden="true">✨</span><span class="tab-label">Bias Lockscreen</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="wrap tool-wrap">
+
+      <!-- ============================================================
+           TAB 1 — PHOTOCARD DECO
+           ============================================================ -->
+      <section class="tab-panel is-active" id="panel-photocard" role="tabpanel" aria-labelledby="tab-photocard" data-panel="photocard">
+        <div class="tool-head">
+          <h2>📸 Photocard Deco <span class="tool-tag">Online Top-Loader Studio</span></h2>
+          <p>Upload a photo, pick a frame, sprinkle stickers and Hangul fan phrases, then save a top-loader-ready PNG. Everything happens in your browser.</p>
+        </div>
+
+        <div class="tool-grid">
+          <!-- Controls -->
+          <div class="tool-controls">
+
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">1</span><h3>Upload your photo</h3></div>
+              <div class="upload-zone" id="pcDropzone" role="button" tabindex="0" aria-label="Upload a photo from your device">
+                <input type="file" id="pcFileInput" accept="image/*" hidden>
+                <div class="upload-icon" aria-hidden="true">🖼️</div>
+                <p class="upload-title">Click to choose a photo</p>
+                <p class="upload-hint">or drag &amp; drop · JPG, PNG, WEBP · stays on your device</p>
+              </div>
+              <div class="upload-loaded" id="pcLoaded" hidden>
+                <div class="loaded-row">
+                  <span class="file-name" id="pcFileName">photo.jpg</span>
+                  <div class="loaded-actions">
+                    <button type="button" class="btn btn-mini" id="pcChangeBtn">Change</button>
+                    <button type="button" class="btn btn-mini btn-ghost" id="pcRemoveBtn">Remove</button>
+                  </div>
+                </div>
+                <label class="range-row" for="pcZoom">
+                  <span>Zoom</span>
+                  <input type="range" id="pcZoom" min="100" max="220" value="100">
+                  <span class="range-val" id="pcZoomVal">100%</span>
+                </label>
+                <button type="button" class="btn btn-mini btn-ghost btn-block" id="pcUsePreset" hidden>🖼️ Use Preset Background</button>
+                <p class="hint">Tip: drag the photo on the card to reposition it.</p>
+              </div>
+              <div class="bg-select">
+                <p class="field-label">Background mode · preset backgrounds</p>
+                <div class="bg-grid" id="pcBackgrounds" role="group" aria-label="Preset background">
+                  <button type="button" class="bg-option is-active" data-bg="aurora" aria-pressed="true"><span class="bg-swatch bg-aurora" aria-hidden="true"></span><span>Dreamy Aurora</span></button>
+                  <button type="button" class="bg-option" data-bg="starry" aria-pressed="false"><span class="bg-swatch bg-starry" aria-hidden="true"></span><span>Starry Night</span></button>
+                  <button type="button" class="bg-option" data-bg="checkered" aria-pressed="false"><span class="bg-swatch bg-checkered" aria-hidden="true"></span><span>Pastel Checkered</span></button>
+                  <button type="button" class="bg-option" data-bg="sunset" aria-pressed="false"><span class="bg-swatch bg-sunset" aria-hidden="true"></span><span>Y2K Sunset</span></button>
+                  <button type="button" class="bg-option" data-bg="clouds" aria-pressed="false"><span class="bg-swatch bg-clouds" aria-hidden="true"></span><span>Soft Clouds</span></button>
+                  <button type="button" class="bg-option" data-bg="bias" aria-pressed="false"><span class="bg-swatch bg-bias" id="pcBgBiasSwatch" aria-hidden="true"></span><span>Minimal Bias Color</span></button>
+                </div>
+                <p class="hint" id="pcBgHint">No photo? Pick a preset background. A photo you upload renders on top — switch back with “Use Preset Background”.</p>
+              </div>
+              <div class="privacy-note">🔒 100% Private: Your photos stay on your device and are never uploaded.</div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">2</span><h3>Pick a frame</h3></div>
+              <div class="frame-grid" id="pcFrames" role="group" aria-label="Photocard frame">
+                <button type="button" class="frame-option is-active" data-frame="holographic" aria-pressed="true">
+                  <span class="frame-swatch swatch-holo" aria-hidden="true"></span><span>Holographic</span>
+                </button>
+                <button type="button" class="frame-option" data-frame="chrome" aria-pressed="false">
+                  <span class="frame-swatch swatch-chrome" aria-hidden="true"></span><span>Y2K Chrome</span>
+                </button>
+                <button type="button" class="frame-option" data-frame="pastel" aria-pressed="false">
+                  <span class="frame-swatch swatch-pastel" aria-hidden="true"></span><span>Pastel Sparkle</span>
+                </button>
+                <button type="button" class="frame-option" data-frame="birthday" aria-pressed="false">
+                  <span class="frame-swatch swatch-birthday" aria-hidden="true"></span><span>Birthday Cafe</span>
+                </button>
+                <button type="button" class="frame-option" data-frame="polaroid" aria-pressed="false">
+                  <span class="frame-swatch swatch-polaroid" aria-hidden="true"></span><span>Polaroid</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">3</span><h3>Add stickers</h3></div>
+              <div class="sticker-grid" id="pcStickers" role="group" aria-label="Stickers">
+                <button type="button" class="sticker-chip" data-sticker="heart" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">💗</span>Heart</button>
+                <button type="button" class="sticker-chip" data-sticker="star" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">⭐</span>Star</button>
+                <button type="button" class="sticker-chip" data-sticker="ribbon" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🎀</span>Ribbon</button>
+                <button type="button" class="sticker-chip" data-sticker="crown" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">👑</span>Crown</button>
+                <button type="button" class="sticker-chip" data-sticker="sparkles" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">✨</span>Sparkles</button>
+                <button type="button" class="sticker-chip" data-sticker="wings" aria-pressed="false"><span class="sticker-ico" aria-hidden="true">🪽</span>Wings</button>
+              </div>
+              <button type="button" class="btn btn-mini btn-ghost" id="pcShuffle">🔀 Shuffle sticker placement</button>
+              <p class="hint">Tap to add or remove. Drag a sticker on the card to move it.</p>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">4</span><h3>Hangul fan phrase</h3></div>
+              <div class="phrase-grid" id="pcPhrases" role="group" aria-label="Hangul fan phrase">
+                <button type="button" class="phrase-chip" data-phrase="0" aria-pressed="false"><span class="ko">오늘도 내 최애</span><span class="en">My bias, today too</span></button>
+                <button type="button" class="phrase-chip" data-phrase="1" aria-pressed="false"><span class="ko">빛나는 너</span><span class="en">You who shine</span></button>
+                <button type="button" class="phrase-chip" data-phrase="2" aria-pressed="false"><span class="ko">사랑해</span><span class="en">I love you</span></button>
+                <button type="button" class="phrase-chip" data-phrase="3" aria-pressed="false"><span class="ko">생일 축하해</span><span class="en">Happy birthday</span></button>
+                <button type="button" class="phrase-chip" data-phrase="4" aria-pressed="false"><span class="ko">평생 응원해</span><span class="en">Cheering forever</span></button>
+                <button type="button" class="phrase-chip phrase-none" data-phrase="none" aria-pressed="true"><span class="ko">None</span><span class="en">No phrase</span></button>
+              </div>
+              <p class="field-label" style="margin-top:12px">Font style</p>
+              <div class="font-row" id="pcFonts" role="group" aria-label="Phrase font style"></div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">5</span><h3>Frame accent colors</h3></div>
+              <div class="theme-grid" id="pcAccentThemes" role="group" aria-label="Frame accent color presets"></div>
+              <div class="duo-color-row">
+                <label class="duo-color" for="pcPrimaryColor"><span class="duo-dot" id="pcPrimaryDot" aria-hidden="true"></span>Primary <input type="color" id="pcPrimaryColor" value="#7B2CBF"></label>
+                <label class="duo-color" for="pcAccentColor"><span class="duo-dot" id="pcAccentDot" aria-hidden="true"></span>Accent <input type="color" id="pcAccentColor" value="#C77DFF"></label>
+              </div>
+              <p class="hint">Fine-tune the exact shade for your fandom — tints the frame, sparkles and phrase glow.</p>
+            </div>
+
+          </div>
+
+          <!-- Preview -->
+          <div class="stage-col">
+            <div class="preview-card">
+              <div class="canvas-shell canvas-shell-photocard">
+                <canvas id="pcCanvas" width="880" height="1360" aria-label="Photocard live preview"></canvas>
+              </div>
+              <div class="preview-actions">
+                <button type="button" class="btn btn-primary btn-lg" id="pcDownload">⬇️ Download PNG</button>
+                <button type="button" class="btn btn-ghost" id="pcReset">↺ Reset</button>
+              </div>
+            </div>
+            <div class="privacy-note privacy-note-center">🔒 100% Private: Your photos stay on your device and are never uploaded.</div>
+
+            <div class="kofi-card" data-kofi-card>
+              <div class="kofi-card-icon" aria-hidden="true">☕</div>
+              <div class="kofi-card-body">
+                <p class="kofi-card-title">Enjoying Photocard Deco?</p>
+                <p class="kofi-card-goal" data-kofi-goal>Keep K-Pop Fan Studio 100% Free &amp; Ad-Free</p>
+              </div>
+              <button type="button" class="btn btn-kofi" data-kofi-trigger>☕ Support this free tool on Ko-fi</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 2 — KOREAN FAN LETTER & CONCERT LED BOARD
+           ============================================================ -->
+      <section class="tab-panel" id="panel-letter" role="tabpanel" aria-labelledby="tab-letter" data-panel="letter" hidden>
+        <div class="tool-head">
+          <h2>💌 Korean Fan Letter &amp; Concert LED Board</h2>
+          <p>Write a natural Korean fan message for Weverse or Bubble — with romanization and English meaning — or turn your phone into a glowing concert LED sign.</p>
+        </div>
+
+        <div class="subtabs" role="tablist" aria-label="Fan letter or LED sign">
+          <button type="button" class="subtab is-active" id="subtab-letter" role="tab" aria-selected="true" aria-controls="subpanel-letter" data-subtab="letter">💌 Fan Letter Generator</button>
+          <button type="button" class="subtab" id="subtab-led" role="tab" aria-selected="false" aria-controls="subpanel-led" data-subtab="led" tabindex="-1">🪧 Concert LED Sign</button>
+        </div>
+
+        <!-- ---------- 2A: FAN LETTER ---------- -->
+        <div class="subpanel is-active" id="subpanel-letter" role="tabpanel" aria-labelledby="subtab-letter" data-subpanel="letter">
+          <div class="tool-grid">
+            <div class="tool-controls">
+              <div class="control-block">
+                <div class="block-head"><span class="step-num">1</span><h3>Choose the occasion</h3></div>
+                <div class="chip-row" id="flOccasion" role="group" aria-label="Occasion">
+                  <button type="button" class="choice-chip is-active" data-occasion="comeback" aria-pressed="true">Comeback</button>
+                  <button type="button" class="choice-chip" data-occasion="birthday" aria-pressed="false">Birthday</button>
+                  <button type="button" class="choice-chip" data-occasion="concert" aria-pressed="false">Concert</button>
+                  <button type="button" class="choice-chip" data-occasion="daily" aria-pressed="false">Daily Support</button>
+                  <button type="button" class="choice-chip" data-occasion="thankyou" aria-pressed="false">Thank You</button>
+                </div>
+              </div>
+              <div class="control-block">
+                <div class="block-head"><span class="step-num">2</span><h3>Pick a tone</h3></div>
+                <div class="chip-row" id="flTone" role="group" aria-label="Tone">
+                  <button type="button" class="choice-chip is-active" data-tone="sweet" aria-pressed="true">🍬 Sweet</button>
+                  <button type="button" class="choice-chip" data-tone="respectful" aria-pressed="false">🎀 Respectful</button>
+                  <button type="button" class="choice-chip" data-tone="playful" aria-pressed="false">😆 Playful</button>
+                </div>
+              </div>
+              <div class="control-block">
+                <div class="block-head"><span class="step-num">3</span><h3>Bias nickname</h3></div>
+                <label class="field-label" for="flNick">What do you call your bias?</label>
+                <input type="text" id="flNick" class="text-input" placeholder="e.g., Mia, 별이, my bias" maxlength="24" autocomplete="off">
+                <p class="hint">We handle Korean grammar for you (이/가, 은/는, 아/야). Leave blank to use “최애” (my bias).</p>
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="flGenerate">✉️ Generate Korean fan letter</button>
+              </div>
+            </div>
+
+            <div class="stage-col">
+              <div class="result-panel" id="flResults" aria-live="polite">
+                <div class="empty-state">
+                  <div class="empty-emoji" aria-hidden="true">💌</div>
+                  <p class="empty-title">Your Korean fan letters will appear here</p>
+                  <p class="empty-sub">Pick an occasion, a tone and a nickname, then generate 3 ready-to-send messages for Weverse or Bubble.</p>
+                </div>
+              </div>
+              <div class="privacy-note privacy-note-center">🔒 100% Private: Everything is generated in your browser and never sent anywhere.</div>
+
+              <div class="kofi-card" data-kofi-card>
+                <div class="kofi-card-icon" aria-hidden="true">☕</div>
+                <div class="kofi-card-body">
+                  <p class="kofi-card-title">Enjoying the Fan Letter Generator?</p>
+                  <p class="kofi-card-goal" data-kofi-goal>Keep K-Pop Fan Studio 100% Free &amp; Ad-Free</p>
+                </div>
+                <button type="button" class="btn btn-kofi" data-kofi-trigger>☕ Support this free tool on Ko-fi</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- 2B: CONCERT LED SIGN ---------- -->
+        <div class="subpanel" id="subpanel-led" role="tabpanel" aria-labelledby="subtab-led" data-subpanel="led" hidden>
+          <div class="tool-grid">
+            <div class="tool-controls">
+              <div class="control-block">
+                <div class="block-head"><span class="step-num">1</span><h3>Your sign text</h3></div>
+                <label class="field-label" for="ledText">Type Hangul, English or anything</label>
+                <input type="text" id="ledText" class="text-input" value="사랑해" maxlength="60" autocomplete="off" placeholder="사랑해">
+                <p class="hint led-symbols-label">Quick-insert symbols — tap to add:</p>
+                <div class="chip-row led-symbols" id="ledSymbols" role="group" aria-label="Quick-insert symbols">
+                  <button type="button" class="choice-chip led-symbol" data-symbol="❤️" aria-label="Add red heart">❤️</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="♥" aria-label="Add heart">♥</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="♡" aria-label="Add outline heart">♡</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="★" aria-label="Add star">★</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="☆" aria-label="Add outline star">☆</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="⭐" aria-label="Add gold star">⭐</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="✨" aria-label="Add sparkles">✨</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="👑" aria-label="Add crown">👑</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🎀" aria-label="Add ribbon">🎀</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🔥" aria-label="Add fire">🔥</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🫶" aria-label="Add heart hands">🫶</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="💜" aria-label="Add purple heart">💜</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="🩷" aria-label="Add pink heart">🩷</button>
+                  <button type="button" class="choice-chip led-symbol" data-symbol="⚡" aria-label="Add lightning">⚡</button>
+                </div>
+                <p class="hint">Or pick a cheering phrase:</p>
+                <div class="chip-row" id="ledPresets" role="group" aria-label="Preset cheering phrases">
+                  <button type="button" class="choice-chip led-preset" data-text="사랑해">사랑해</button>
+                  <button type="button" class="choice-chip led-preset" data-text="최고야">최고야</button>
+                  <button type="button" class="choice-chip led-preset" data-text="오늘도 내 최애">오늘도 내 최애</button>
+                  <button type="button" class="choice-chip led-preset" data-text="빛나는 너">빛나는 너</button>
+                  <button type="button" class="choice-chip led-preset" data-text="평생 응원해">평생 응원해</button>
+                  <button type="button" class="choice-chip led-preset" data-text="생일 축하해">생일 축하해</button>
+                  <button type="button" class="choice-chip led-preset" data-text="컴백 축하해">컴백 축하해</button>
+                  <button type="button" class="choice-chip led-preset" data-text="고마워">고마워</button>
+                  <button type="button" class="choice-chip led-preset" data-text="영원히 함께해">영원히 함께해</button>
+                  <button type="button" class="choice-chip led-preset" data-text="같이 가자">같이 가자</button>
+                </div>
+              </div>
+
+              <div class="control-block">
+                <div class="block-head"><span class="step-num">2</span><h3>Neon &amp; symbol colors <span class="opt-tag">Primary &amp; Accent</span></h3></div>
+                <p class="field-label">Primary</p>
+                <div class="swatch-row" id="ledColors" role="group" aria-label="Primary neon color">
+                  <button type="button" class="color-swatch is-active" style="--sw:#ff5fa2" data-led-color="#ff5fa2" aria-label="Hot pink" aria-pressed="true"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ff2d78" data-led-color="#ff2d78" aria-label="Pink punch" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#c084fc" data-led-color="#c084fc" aria-label="Violet" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#4de1ff" data-led-color="#4de1ff" aria-label="Cyan" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#00e5a8" data-led-color="#00e5a8" aria-label="Mint" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ffe066" data-led-color="#ffe066" aria-label="Yellow" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ffffff" data-led-color="#ffffff" aria-label="White" aria-pressed="false"></button>
+                  <label class="color-custom" title="Custom primary neon color">
+                    <input type="color" id="ledColorCustom" value="#ff5fa2" aria-label="Custom primary neon color">
+                    <span>Custom</span>
+                  </label>
+                </div>
+                <p class="field-label" style="margin-top:12px">Accent</p>
+                <div class="swatch-row" id="ledAccents" role="group" aria-label="Accent neon color">
+                  <button type="button" class="color-swatch is-active" style="--sw:#c084fc" data-led-accent="#c084fc" aria-label="Violet glow" aria-pressed="true"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ff5fa2" data-led-accent="#ff5fa2" aria-label="Hot pink glow" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#4de1ff" data-led-accent="#4de1ff" aria-label="Cyan glow" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#60a5fa" data-led-accent="#60a5fa" aria-label="Sky glow" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#00e5a8" data-led-accent="#00e5a8" aria-label="Mint glow" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ffd166" data-led-accent="#ffd166" aria-label="Gold glow" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ffffff" data-led-accent="#ffffff" aria-label="White glow" aria-pressed="false"></button>
+                  <label class="color-custom" title="Custom accent neon color">
+                    <input type="color" id="ledAccentCustom" value="#c084fc" aria-label="Custom accent neon color">
+                    <span>Custom</span>
+                  </label>
+                </div>
+                <p class="field-label" style="margin-top:12px">Symbol / Heart color</p>
+                <div class="swatch-row" id="ledSymbolColors" role="group" aria-label="Symbol and heart color">
+                  <button type="button" class="color-swatch is-active" style="--sw:#ff2e54" data-led-sym="#ff2e54" aria-label="Vivid red" aria-pressed="true"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ff6fb5" data-led-sym="#ff6fb5" aria-label="Pink" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#b06bff" data-led-sym="#b06bff" aria-label="Purple" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ffc93c" data-led-sym="#ffc93c" aria-label="Gold" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch" style="--sw:#ffffff" data-led-sym="#ffffff" aria-label="White" aria-pressed="false"></button>
+                  <label class="color-custom" title="Custom symbol / heart color">
+                    <input type="color" id="ledSymbolCustom" value="#ff2e54" aria-label="Custom symbol and heart color">
+                    <span>Custom</span>
+                  </label>
+                </div>
+                <p class="hint">♥ ♡ ★ ☆ ❤️ glow in this color. ⭐ ✨ 👑 🎀 🔥 🫶 💜 🩷 ⚡ keep their full emoji colors.</p>
+              </div>
+
+              <div class="control-block">
+                <div class="block-head"><span class="step-num">3</span><h3>Background</h3></div>
+                <div class="swatch-row" id="ledBgs" role="group" aria-label="LED background color">
+                  <button type="button" class="color-swatch bg-swatch is-active" style="--sw:#05020f" data-led-bg="#05020f" aria-label="Black" aria-pressed="true"></button>
+                  <button type="button" class="color-swatch bg-swatch" style="--sw:#1a0533" data-led-bg="#1a0533" aria-label="Deep purple" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch bg-swatch" style="--sw:#04122e" data-led-bg="#04122e" aria-label="Midnight blue" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch bg-swatch" style="--sw:#2a0618" data-led-bg="#2a0618" aria-label="Dark rose" aria-pressed="false"></button>
+                  <button type="button" class="color-swatch bg-swatch" style="--sw:#04201c" data-led-bg="#04201c" aria-label="Dark teal" aria-pressed="false"></button>
+                  <label class="color-custom" title="Custom background color">
+                    <input type="color" id="ledBgCustom" value="#05020f" aria-label="Custom background color">
+                    <span>Custom</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-block">
+                <div class="block-head"><span class="step-num">4</span><h3>Style &amp; effects</h3></div>
+                <p class="field-label">Font style</p>
+                <div class="font-row" id="ledFonts" role="group" aria-label="LED font style"></div>
+                <p class="field-label" style="margin-top:12px">Effects</p>
+                <div class="toggle-list">
+                  <label class="switch-row" for="ledGlow"><span>✨ Glow</span><input type="checkbox" id="ledGlow" checked><span class="switch" aria-hidden="true"></span></label>
+                  <label class="switch-row" for="ledPulse"><span>💓 Pulse</span><input type="checkbox" id="ledPulse"><span class="switch" aria-hidden="true"></span></label>
+                  <label class="switch-row" for="ledScroll"><span>➡️ Scroll</span><input type="checkbox" id="ledScroll"><span class="switch" aria-hidden="true"></span></label>
+                </div>
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="ledFullscreenBtn">⛶ Fullscreen LED Mode</button>
+                <p class="hint">At the concert: open fullscreen and turn your phone sideways for the biggest sign.</p>
+              </div>
+            </div>
+
+            <div class="stage-col">
+              <div class="led-stage-card">
+                <div class="led-board" id="ledPreview" style="--led-color:#ff5fa2; --led-accent:#c084fc; --led-sym:#ff2e54; --led-bg:#05020f;">
+                  <div class="led-viewport"><div class="led-text" id="ledPreviewText">사랑해</div></div>
+                  <div class="led-scan" aria-hidden="true"></div>
+                </div>
+                <p class="led-caption">Live preview — this is exactly how your sign looks fullscreen.</p>
+              </div>
+
+              <div class="kofi-card" data-kofi-card>
+                <div class="kofi-card-icon" aria-hidden="true">☕</div>
+                <div class="kofi-card-body">
+                  <p class="kofi-card-title">Enjoying the Concert LED Board?</p>
+                  <p class="kofi-card-goal" data-kofi-goal>Keep K-Pop Fan Studio 100% Free &amp; Ad-Free</p>
+                </div>
+                <button type="button" class="btn btn-kofi" data-kofi-trigger>☕ Support this free tool on Ko-fi</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 3 — BIAS COLOR & HANGUL NAME LOCKSCREEN
+           ============================================================ -->
+      <section class="tab-panel" id="panel-lockscreen" role="tabpanel" aria-labelledby="tab-lockscreen" data-panel="lockscreen" hidden>
+        <div class="tool-head">
+          <h2>✨ Bias Color &amp; Hangul Name Lockscreen</h2>
+          <p>Type your English name, pick a vibe and your bias/fandom colors, and get a 9:16 lockscreen with your name in Hangul. Optionally add your own background photo — it never leaves your device.</p>
+        </div>
+
+        <div class="tool-grid">
+          <div class="tool-controls">
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">1</span><h3>Your name</h3></div>
+              <label class="field-label" for="lsName">Your name in English</label>
+              <input type="text" id="lsName" class="text-input" placeholder="e.g., Emily" maxlength="24" autocomplete="off">
+              <label class="field-label" for="lsHangul">Your name in Hangul <span class="auto-tag">✨ auto</span></label>
+              <input type="text" id="lsHangul" class="text-input text-input-ko" placeholder="에밀리" maxlength="30" autocomplete="off">
+              <p class="hint">Smart client-side transliteration — edit the Hangul freely if you prefer a different spelling.</p>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">2</span><h3>Pick a vibe phrase</h3></div>
+              <div class="phrase-grid" id="lsPhrases" role="group" aria-label="Hangul vibe phrase">
+                <button type="button" class="phrase-chip is-active" data-ls-phrase="0" aria-pressed="true"><span class="ko">오늘도 빛나는 너</span><span class="en">Shining today, too</span></button>
+                <button type="button" class="phrase-chip" data-ls-phrase="1" aria-pressed="false"><span class="ko">너는 나의 별</span><span class="en">You are my star</span></button>
+                <button type="button" class="phrase-chip" data-ls-phrase="2" aria-pressed="false"><span class="ko">사랑해, 영원히</span><span class="en">Love you, forever</span></button>
+                <button type="button" class="phrase-chip" data-ls-phrase="3" aria-pressed="false"><span class="ko">내 우주는 너야</span><span class="en">My universe is you</span></button>
+                <button type="button" class="phrase-chip" data-ls-phrase="4" aria-pressed="false"><span class="ko">빛나는 너에게</span><span class="en">To the shining you</span></button>
+                <button type="button" class="phrase-chip" data-ls-phrase="5" aria-pressed="false"><span class="ko">함께라서 행복해</span><span class="en">Happy because we're together</span></button>
+                <button type="button" class="phrase-chip" data-ls-phrase="6" aria-pressed="false"><span class="ko">너의 계절을 응원해</span><span class="en">Cheering for your season</span></button>
+                <button type="button" class="phrase-chip" data-ls-phrase="7" aria-pressed="false"><span class="ko">오늘도 내 최애</span><span class="en">My bias, today too</span></button>
+                <button type="button" class="phrase-chip phrase-none" data-ls-phrase="none" aria-pressed="false"><span class="ko">None</span><span class="en">No phrase</span></button>
+              </div>
+              <label class="field-label" for="lsCustomPhrase">Or type your own Hangul phrase <span class="opt-tag">optional</span></label>
+              <input type="text" id="lsCustomPhrase" class="text-input text-input-ko" placeholder="e.g., 너를 응원해" maxlength="24" autocomplete="off">
+              <p class="field-label" style="margin-top:12px">Font style</p>
+              <div class="font-row" id="lsFonts" role="group" aria-label="Lockscreen font style"></div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">3</span><h3>Bias &amp; fandom colors <span class="opt-tag">Primary &amp; Accent</span></h3></div>
+              <div class="theme-grid" id="lsThemes" role="group" aria-label="Fandom color duo presets"></div>
+              <div class="duo-color-row">
+                <label class="duo-color" for="lsBiasColor"><span class="duo-dot" id="lsBiasDot" aria-hidden="true"></span>Primary · Bias <input type="color" id="lsBiasColor" value="#7B2CBF"></label>
+                <label class="duo-color" for="lsFandomColor"><span class="duo-dot" id="lsFandomDot" aria-hidden="true"></span>Accent · Fandom <input type="color" id="lsFandomColor" value="#C77DFF"></label>
+              </div>
+              <p class="hint">Pick a fandom-inspired preset or fine-tune the exact Primary &amp; Accent shades with the color pickers.</p>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head"><span class="step-num">4</span><h3>Background photo <span class="opt-tag">optional</span></h3></div>
+              <div class="upload-row">
+                <input type="file" id="lsFileInput" accept="image/*" hidden>
+                <button type="button" class="btn btn-mini" id="lsPhotoBtn">🖼️ Upload background photo</button>
+                <button type="button" class="btn btn-mini btn-ghost" id="lsPhotoRemove" hidden>Remove</button>
+              </div>
+              <p class="hint" id="lsPhotoName">No photo — your gradient shows. Photos are processed 100% locally in your browser.</p>
+              <label class="range-row" for="lsDim">
+                <span>Photo dimming</span>
+                <input type="range" id="lsDim" min="20" max="85" value="55">
+                <span class="range-val" id="lsDimVal">55%</span>
+              </label>
+              <p class="hint">A subtle dark + color overlay keeps your Hangul name crisp over any photo.</p>
+              <div class="privacy-note">🔒 100% Private: Your photos stay on your device and are never uploaded.</div>
+            </div>
+          </div>
+
+          <div class="stage-col">
+            <div class="preview-card">
+              <div class="phone-frame">
+                <canvas id="lsCanvas" width="1080" height="1920" aria-label="Lockscreen live preview"></canvas>
+              </div>
+              <div class="preview-actions">
+                <button type="button" class="btn btn-primary btn-lg" id="lsDownload">⬇️ Download Lockscreen PNG</button>
+              </div>
+              <p class="led-caption">9:16 · 1080 × 1920 · ready for your phone lockscreen</p>
+            </div>
+            <div class="privacy-note privacy-note-center">🔒 100% Private: Your photos stay on your device and are never uploaded.</div>
+
+            <div class="kofi-card" data-kofi-card>
+              <div class="kofi-card-icon" aria-hidden="true">☕</div>
+              <div class="kofi-card-body">
+                <p class="kofi-card-title">Enjoying the Bias Lockscreen Maker?</p>
+                <p class="kofi-card-goal" data-kofi-goal>Keep K-Pop Fan Studio 100% Free &amp; Ad-Free</p>
+              </div>
+              <button type="button" class="btn btn-kofi" data-kofi-trigger>☕ Support this free tool on Ko-fi</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>K-Pop <em>Fan Studio</em></span>
+      </div>
+      <p class="footer-note">Free fan tools made with love for every fandom. No sign-up · No uploads · No ads.</p>
+      <p class="footer-note footer-small">🔒 100% Private: Your photos stay on your device and are never uploaded. · <button type="button" class="link-btn" data-kofi-trigger>☕ Support on Ko-fi</button></p>
+      <p class="footer-copy">© <span id="year">2026</span> K-Pop Fan Studio. Not affiliated with any artist or entertainment company.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== FULLSCREEN LED OVERLAY ===================== -->
+  <div id="ledFullscreen" class="led-fullscreen" hidden>
+    <div class="led-board led-board-fs" id="ledFsBoard" style="--led-color:#ff5fa2; --led-accent:#c084fc; --led-sym:#ff2e54; --led-bg:#05020f;">
+      <div class="led-viewport"><div class="led-text" id="ledFsText">사랑해</div></div>
+      <div class="led-scan" aria-hidden="true"></div>
+    </div>
+    <button type="button" id="ledFsExit" class="led-fs-exit">✕ Exit</button>
+    <p class="led-fs-hint">Rotate your phone sideways for a bigger sign · Press Esc to exit</p>
+  </div>
+
+  <!-- ===================== KO-FI MODAL ===================== -->
+  <div class="modal" id="kofiModal" hidden>
+    <div class="modal-backdrop" data-kofi-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="kofiModalTitle" aria-describedby="kofiModalBody">
+      <button type="button" class="modal-close" data-kofi-close aria-label="Close">✕</button>
+      <div class="modal-emoji" aria-hidden="true">☕</div>
+      <h3 id="kofiModalTitle">Support K-Pop Fan Studio</h3>
+      <p class="modal-goal" data-kofi-goal>Keep K-Pop Fan Studio 100% Free &amp; Ad-Free</p>
+      <p id="kofiModalBody">Our Ko-fi page is being set up — coming soon! ☕<br>K-Pop Fan Studio is and will stay 100% free and ad-free. If you have questions or ideas, we'd love to hear from you.</p>
+      <div class="modal-actions">
+        <a class="btn btn-primary" id="kofiEmailLink" href="mailto:koreansumilim@gmail.com">✉️ koreansumilim@gmail.com</a>
+        <button type="button" class="btn btn-ghost" id="kofiCopyEmail">Copy email</button>
+      </div>
+      <p class="modal-note">Thank you for supporting a free, private fan tool! ♥</p>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST ===================== -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
