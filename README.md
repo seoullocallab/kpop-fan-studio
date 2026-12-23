@@ -102,8 +102,8 @@ This folder is already deployed at https://seoullocallab.github.io/kpop-fan-stud
 | `branding/seoul_local_lab_cover.png` | Seoul Local Lab Ko-fi cover banner (1200×400) — old dark version, replaced 2026-12-24 |
 | `branding/seoul_local_lab_avatar_pastel.png` | **Current** Seoul Local Lab avatar (800×800, pastel) — Ko-fi / social profile |
 | `branding/seoul_local_lab_cover_pastel.png` | **Current** Seoul Local Lab Ko-fi cover (1200×400, pastel) |
-| `branding/favicon_pastel.svg` | Site favicon — pastel disc + N Seoul Tower line art |
-| `branding/og_kpop_fan_studio_pastel_1200x630.png` | Open Graph / Twitter card image (1200×630, pastel) |
+| `branding/favicon_pastel.svg` | Site favicon + header/footer brand mark — pastel disc + N Seoul Tower line art |
+| `branding/og_kpop_fan_studio_pastel_1200x630.png` | Open Graph / Twitter card image (1200×630, pastel) — file kept; not linked in the page head while the dark theme is active |
 | `branding/apple_touch_icon_180.png` | Apple touch icon (180×180, pastel) |
 | `branding/make_pastel_branding.py` | Pillow script that builds the pastel favicon / OG image / icons |
 | `promo/idol_character.png` | Fictional illustrated idol character (original, no real celebrity) |
@@ -111,9 +111,9 @@ This folder is already deployed at https://seoullocallab.github.io/kpop-fan-stud
 | `promo/pin_02_led_lockscreen.png` | Pinterest pin 1000×1500 — Concert LED + Hangul Lockscreen showcase |
 | `branding/make_branding.py` · `promo/make_promo_pins.py` | Pillow scripts that build the old branding and pins |
 
-### Pastel brand theme (2026-12-24)
+### Site theme & brand icons (2026-12-24)
 
-The site shares the pastel minimal **Seoul Local Lab** identity used on Ko-fi: blush `#FFE1EA` · lilac `#E6DCFF` · sky `#D6F0FB` · mint `#DEF6EE` on a soft white base (`#FDF7FB`), with deep muted plum `#4A3B6B` text and N Seoul Tower line art (header logo, favicon, hero skyline, OG image). The dark LED sign board and the user-selectable photocard / lockscreen designs are intentionally unchanged.
+The site theme stays on the original concert dark / navy palette (`#0B0718` base, neon pink → violet → sky gradient) — restored on 2026-12-24 after the pastel restyle, per the owner's request that the dark style fits K-Pop Fan Studio better. Only the brand icons keep the pastel **Seoul Local Lab** identity: header/footer N Seoul Tower mark (`favicon_pastel.svg` line art), `<link rel="icon">` `branding/favicon_pastel.svg`, and `<link rel="apple-touch-icon">` `branding/apple_touch_icon_180.png`. The pastel avatar / cover / OG image files remain in `branding/` for Ko-fi and social profiles (see the table above), matching the pastel Ko-fi page. The page `<head>` keeps only the favicon and apple-touch-icon from the pastel set; the canonical/OG/Twitter meta added during the restyle were rolled back with the theme (a dark-theme OG card can be re-added later if wanted).
 
 Live Ko-fi support page: https://ko-fi.com/seoullocallab · Pinterest pins: https://www.pinterest.com/pin/249386898112841185/ and https://www.pinterest.com/pin/249386898112841220/ (`Seoul Travel & K-Pop Guide` board).
 
